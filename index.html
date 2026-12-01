@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코넬 노트</title>
+<style>
+/* Use an installed copy when there is one, otherwise the files in fonts/. */
+@font-face { font-family: "Note Title"; font-display: swap; src: local("BM JUA"), local("BM JUA_TTF"), local("배달의민족 주아"), url("fonts/BMJUA.ttf") format("truetype"); }
+@font-face { font-family: "Note Body"; font-weight: 100 500; size-adjust: 120%; src: local("GangwonEduAll Light"), local("GangwonEduAllLight"), local("GangwonEduAll-Light"), local("강원교육모두 Light"), url("fonts/GangwonEduAll-Light.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Note Body"; font-weight: 600 900; size-adjust: 120%; src: local("GangwonEduAll Bold"), local("GangwonEduAllBold"), local("GangwonEduAll-Bold"), local("강원교육모두 Bold"), url("fonts/GangwonEduAll-Bold.ttf") format("truetype"); font-display: swap; }
+:root {
+  --desk: #fbdc6a; --paper: #fffae0; --ink: #2b2410; --soft: #665412; --line: #e8d283;
+  --rule: #b8433a; --accent: #3a2e08; --accent-ink: #fff1b0; --hover: #ffedA8; --veil: #fbe9a6;
+  --display: "Note Title", "BM JUA", "배달의민족 주아", "BM JUA_TTF", "Malgun Gothic", sans-serif;
+  --sans: "Note Body", "GangwonEduAll Light", "강원교육모두 Light", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 16px/1.65 var(--sans); }
+button, input, textarea { font: inherit; color: inherit; }
+button { border: 1px solid var(--line); background: var(--paper); border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 14px; white-space: nowrap; }
+button:hover { background: var(--hover); }
+button:disabled { cursor: default; }
+button.primary, button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+[hidden] { display: none !important; }
+
+.app { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; }
+aside { border-right: 1px solid var(--line); padding: 20px 14px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 0; height: 100vh; }
+aside h1 { font-size: 19px; margin: 0 4px; }
+#search { width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+#list { flex: 1; overflow-y: auto; list-style: none; margin: 0; padding: 2px; min-height: 60px; }
+#list button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; white-space: normal; }
+#list button:hover { background: var(--hover); }
+#list button[aria-current="true"] { background: var(--paper); box-shadow: inset 3px 0 var(--rule); }
+#list b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+#list span, .empty { color: var(--soft); font-size: 13px; }
+.empty { padding: 8px 10px; }
+.files { display: flex; gap: 8px; }
+.files button { flex: 1; }
+
+main { padding: 20px clamp(14px, 3vw, 40px) 60px; min-width: 0; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 1000px; margin: 0 auto 14px; }
+#status { margin-right: auto; color: var(--soft); font-size: 13px; }
+#status.bad { color: var(--rule); font-weight: 600; }
+
+.sheet { background: var(--paper); max-width: 1000px; margin: 0 auto; border: 1px solid var(--line); display: flex; flex-direction: column; --cue: 30%; }
+#sheets .sheet { margin-bottom: 28px; min-height: 420px; scroll-margin-top: 76px; }
+.viewhead { max-width: 1000px; margin: 6px auto 12px; display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; justify-content: space-between; }
+.viewhead h1 { margin: 0; font-size: 28px; line-height: 1.3; overflow-wrap: anywhere; }
+.viewhead label { font-size: 14px; color: var(--soft); }
+#jump, #addName { border: 1px solid var(--line); border-radius: 6px; background: var(--paper); padding: 6px 10px; min-width: 0; }
+#dayTools { max-width: 1000px; margin: 0 auto 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+#chips { display: flex; flex-wrap: wrap; gap: 8px; }
+#chips:empty { display: none; }
+#chips button { border-radius: 999px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+#addForm { display: flex; gap: 8px; }
+#addName { width: 150px; }
+.dayhead { max-width: 1000px; margin: 0 auto 8px; font-size: 18px; scroll-margin-top: 76px; }
+.none { max-width: 1000px; margin: 0 auto; padding: 40px 26px; border: 1px dashed var(--soft); color: var(--soft); text-align: center; }
+.tabs { display: flex; }
+.tabs button { flex: 1; border-radius: 0 6px 6px 0; }
+.tabs button:first-child { border-radius: 6px 0 0 6px; }
+.top { display: flex; gap: 12px; align-items: center; }
+.head .subject { flex: 1; font-size: 34px; line-height: 1.3; }
+.head .unit { flex: 1 1 180px; font-size: 17px; color: var(--ink); }
+.head .remove { border-color: transparent; background: none; color: var(--soft); }
+.head .remove:hover { background: var(--hover); }
+.head { padding: 22px 26px 14px; border-bottom: 2px solid var(--rule); }
+.head input { border: 0; background: none; padding: 2px 4px; border-radius: 4px; min-width: 0; }
+.meta { display: flex; gap: 16px; color: var(--soft); font-size: 14px; flex-wrap: wrap; }
+.cols, .row { display: grid; grid-template-columns: var(--cue) minmax(0, 1fr); }
+.cols { font-size: 13px; color: var(--soft); }
+.cols > *, .cue, .note { padding: 6px 26px 6px 30px; min-width: 0; }
+.cols > :first-child, .cue, .fill > :first-child { border-right: 2px solid var(--rule); }
+.row { position: relative; border-bottom: 1px solid var(--line); }
+.cue { font-weight: 600; }
+.fill { flex: 1; display: grid; grid-template-columns: var(--cue) minmax(0, 1fr); min-height: 70px; }
+.fill > div { padding: 10px 26px 10px 30px; }
+
+/* A hidden text copy sizes each field, so fields grow with content and print in full. */
+.grow { display: grid; min-width: 0; }
+.grow::after { content: attr(data-v) " "; white-space: pre-wrap; visibility: hidden; }
+.grow::after, .grow textarea { grid-area: 1 / 1; font: inherit; line-height: inherit; padding: 3px 4px; border: 0; overflow-wrap: anywhere; min-width: 0; width: 100%; }
+.grow textarea { resize: none; overflow: hidden; background: none; border-radius: 4px; display: block; }
+::placeholder { color: var(--soft); opacity: .75; font-weight: 400; }
+.del { position: absolute; right: 3px; top: 7px; border: 0; background: none; padding: 1px 6px; color: var(--soft); opacity: 0; }
+.row:hover .del, .row:focus-within .del { opacity: 1; }
+.summary { border-top: 2px solid var(--rule); padding: 12px 26px 20px 30px; }
+.summary h2 { margin: 0; font-size: 13px; font-weight: 400; color: var(--soft); }
+
+.veil { width: 100%; min-height: 32px; height: 100%; border: 1px dashed var(--soft); background: var(--veil); color: var(--soft); }
+.recall .del, .recall .fill button, .recall .remove { display: none; }
+
+.page { word-break: keep-all; overflow-wrap: anywhere; padding: clamp(16px, 4vw, 48px) clamp(14px, 3vw, 40px) 60px; }
+.cover .sheet { min-height: calc(100vh - 110px); min-height: calc(100dvh - 110px); }
+.cover .head { padding: clamp(28px, 6vw, 64px) 30px 24px; }
+.cover h1 { margin: 0; font-size: clamp(40px, 8vw, 76px); line-height: 1.1; letter-spacing: -.03em; }
+.cover .head p { margin: 12px 0 0; color: var(--soft); }
+.menu { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; padding: 0; width: 100%; text-align: left; white-space: normal; align-items: stretch; }
+.menu:focus-visible { outline-offset: -3px; }
+.menu .cue, .menu .note { display: flex; align-items: center; padding-top: 20px; padding-bottom: 20px; }
+.menu .cue { font-size: clamp(16px, 2.4vw, 21px); font-weight: 700; }
+.menu .note { font-size: 15px; }
+.menu:disabled { background: none; }
+.menu:disabled .cue { color: var(--soft); font-weight: 400; }
+#recent { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; color: var(--soft); font-size: 14px; }
+#recent button { color: var(--ink); max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+aside h1 button { font: inherit; border: 0; background: none; padding: 2px 4px; }
+.sample h2.name { margin: 0; font-size: 34px; line-height: 1.4; }
+.sample p { margin: 0; padding: 3px 4px; }
+.sample ul { margin: 0; padding: 3px 4px 3px 22px; }
+.steps { max-width: 1000px; margin: 32px auto 0; }
+.steps h2 { font-size: 20px; margin: 0 0 8px; }
+.steps ol { margin: 0; padding-left: 24px; max-width: 65ch; }
+.steps li { margin-bottom: 6px; }
+
+.cover h1, .viewhead h1, .dayhead, .head .subject, .sample h2.name, .steps h2, .menu .cue { font-family: var(--display); font-weight: 400; font-synthesis: none; letter-spacing: 0; }
+
+#toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 8px; display: flex; gap: 14px; align-items: center; max-width: calc(100vw - 32px); }
+#toast button { background: none; border: 0; color: inherit; text-decoration: underline; padding: 0; }
+
+.app .bar { position: sticky; top: 0; z-index: 2; background: var(--desk); padding: 10px 0; margin-bottom: 4px; }
+main { padding-top: 10px; }
+aside, .app { height: auto; min-height: 100vh; min-height: 100dvh; }
+aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
+#listBtn, #scrim { display: none; }
+
+/* Portrait tablet: the note list becomes a drawer so the page keeps the full width. */
+@media (max-width: 1000px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  aside { position: fixed; inset: 0 auto 0 0; width: min(320px, 85vw); z-index: 5; background: var(--desk); visibility: hidden; transform: translateX(-100%); transition: transform .18s, visibility .18s; }
+  .drawer aside { visibility: visible; transform: none; box-shadow: 0 0 30px rgb(43 36 16 / .35); }
+  .drawer #scrim { display: block; position: fixed; inset: 0; z-index: 4; background: rgb(43 36 16 / .35); }
+  #listBtn { display: block; }
+}
+/* Fingers need bigger targets than a mouse; 16px fields stop iPad from zooming in. */
+@media (pointer: coarse) {
+  button, #search, #jump, #addName, .head input { min-height: 44px; }
+  button { padding: 8px 16px; font-size: 16px; }
+  .meta, .head .meta input, .viewhead label { font-size: 16px; }
+  .head .meta .unit { font-size: 18px; }
+  .meta { align-items: center; }
+  .cue, .note { padding-top: 8px; padding-bottom: 8px; }
+  .grow::after, .grow textarea { padding: 9px 4px; }
+  .note { padding-right: 52px; }
+  .del { opacity: .75; min-width: 44px; padding: 0; top: 8px; right: 2px; font-size: 20px; }
+  .veil { min-height: 48px; }
+  aside h1 button { padding: 2px 4px; font-size: inherit; }
+  .menu { padding: 0; }
+  .menu .cue { font-size: 22px; }
+  .menu .note { font-size: 17px; padding-right: 26px; }
+}
+@media (prefers-reduced-motion: reduce) { aside { transition: none !important; } }
+/* Narrow windows, such as a tablet in split view. */
+@media (max-width: 760px) {
+  .sheet { --cue: 34%; }
+  .head { padding: 16px 12px 10px; }
+  .cols > *, .cue, .note { padding: 5px 10px; }
+  .note { padding-right: 46px; }
+  .fill > div, .summary { padding: 10px; }
+  .cover .head { padding: 28px 14px 18px; }
+  .menu .cue, .menu .note { padding: 16px 12px; }
+  .cover .summary { padding: 12px; }
+}
+@media print {
+  @page { margin: 14mm; }
+  :root { --desk: #fff; --paper: #fff; --ink: #000; --soft: #555; --line: #ccc; --rule: #b8433a; }
+  aside, .bar, #toast, .del, .fill button, .remove, #dayTools, #jumpWrap { display: none !important; }
+  .app { display: block; } main { padding: 0; }
+  .sheet, #sheets .sheet { border: 0; max-width: none; min-height: 0; }
+  .dayhead { break-after: avoid; }
+  ::placeholder { color: transparent; }
+  .row, .summary { break-inside: avoid; }
+}
+
+/* Handwriting area */
+.pen { border-top: 1px solid var(--line); padding: 12px 26px 22px 30px; }
+.pen h2 { margin: 0; font-size: 13px; font-weight: 400; color: var(--soft); }
+.ink { display: block; width: 100%; background: #fffdf2; border: 1px solid var(--line); border-radius: 6px; cursor: crosshair; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.pentools { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.pennote { margin: 4px 0; color: var(--soft); font-size: 15px; word-break: keep-all; }
+.pennote:empty { display: none; }
+.inktext { border: 1px solid var(--line); border-radius: 6px; padding: 8px; background: #fffdf2; min-height: 64px; }
+@media (max-width: 760px) { .pen { padding: 10px; } }
+@media print { .pentools, .pennote { display: none !important; } .pen { break-inside: avoid; } .sheet:has(.ink) .inktext { border: 0; } }
+
+/* S Pen text entry: room to write by hand */
+.inktext { min-height: 220px; font-size: 20px; margin-top: 4px; }
+.inktext textarea { height: 100%; }
+.pen h2.second { margin-top: 18px; }
+.help { color: var(--soft); font-size: 15px; word-break: keep-all; }
+.help summary { cursor: pointer; }
+.help p { margin: 4px 0 0; }
+@media (pointer: coarse) {
+  .cue .grow, .note .grow, .summary .grow { min-height: 92px; }
+  .grow textarea { height: 100%; }
+  .help summary { padding: 10px 0; }
+}
+@media print { .help { display: none; } .inktext, .cue .grow, .note .grow, .summary .grow { min-height: 0; } }
+</style>
+<link rel="stylesheet" href="account.css">
+</head>
+<body>
+<div class="page cover" id="home">
+  <main class="sheet" style="padding:0">
+    <header class="head">
+      <h1>코넬 노트</h1>
+      <p>필기하고, 단서를 달고, 요약해서 오래 기억하세요.</p>
+    </header>
+    <nav aria-label="메뉴">
+      <button class="row menu" id="goExample"><span class="cue">필기법 예시</span><span class="note">완성된 노트 한 장과 쓰는 순서를 봅니다.</span></button>
+      <button class="row menu" id="goNew"><span class="cue">새 노트 쓰기</span><span class="note">오늘 배운 과목을 차례로 적습니다.</span></button>
+      <button class="row menu" id="goDays"><span class="cue">날짜별 보기</span><span class="note"></span></button>
+      <button class="row menu" id="goSubjects"><span class="cue">과목별 보기</span><span class="note"></span></button>
+      <button class="row menu" id="goReview"><span class="cue">복습하기</span><span class="note"></span></button>
+      <button class="row menu" id="goAccount" hidden><span class="cue">우리 반</span><span class="note"></span></button>
+    </nav>
+    <div class="fill"><div></div><div></div></div>
+    <section class="summary"><h2>최근 노트</h2><div id="recent"></div></section>
+  </main>
+</div>
+
+<div class="page sample" id="example" hidden>
+  <div class="bar">
+    <button class="toHome" style="margin-right:auto">메인으로</button>
+    <button class="primary" id="exampleNew">새 노트 쓰기</button>
+  </div>
+  <main class="sheet" style="padding:0">
+    <header class="head">
+      <h2 class="name">심리학</h2>
+      <div class="meta"><span>단원: 기억과 망각</span><span>예시 노트</span></div>
+    </header>
+    <div class="cols"><div>핵심 단서</div><div>필기</div></div>
+    <div class="row"><div class="cue"><p>기억의 세 단계는?</p></div><div class="note"><ul><li>부호화: 정보를 받아들여 바꿈</li><li>저장: 정보를 유지함</li><li>인출: 필요할 때 꺼냄</li></ul></div></div>
+    <div class="row"><div class="cue"><p>망각 곡선이란?</p></div><div class="note"><p>에빙하우스가 자신을 대상으로 실험함. 학습 직후에 가장 빨리 잊고, 시간이 갈수록 잊는 속도가 느려짐.</p></div></div>
+    <div class="row"><div class="cue"><p>인출 연습이 왜 효과적일까?</p></div><div class="note"><p>다시 읽기보다 스스로 떠올리는 편이 오래 남음. 떠올리는 과정이 기억을 강화함.</p></div></div>
+    <div class="row"><div class="cue"><p>분산 학습</p></div><div class="note"><p>같은 시간을 공부해도 한 번에 몰아서 하기보다 간격을 두고 나누는 것이 장기 기억에 유리함.</p></div></div>
+    <section class="summary"><h2>요약</h2><p>기억은 부호화, 저장, 인출을 거친다. 학습 직후 빠르게 잊으므로, 간격을 두고 스스로 떠올리는 복습이 효과적이다.</p></section>
+  </main>
+  <section class="steps">
+    <h2>쓰는 순서</h2>
+    <ol>
+      <li><b>필기:</b> 수업 중에는 오른쪽에 핵심 내용을 짧게 적습니다.</li>
+      <li><b>단서:</b> 수업 직후 왼쪽에 질문이나 키워드를 적습니다.</li>
+      <li><b>암송:</b> 필기를 가리고 단서만 보며 내용을 떠올립니다. 복습 모드를 쓰면 됩니다.</li>
+      <li><b>성찰:</b> 이미 아는 것과 어떻게 이어지는지 생각하고, 아래에 자기 말로 요약합니다.</li>
+      <li><b>복습:</b> 날짜를 두고 짧게 반복합니다.</li>
+    </ol>
+  </section>
+</div>
+
+<div class="page account" id="account" hidden>
+  <div class="bar"><button class="toHome" style="margin-right:auto">메인으로</button><button id="signOut" hidden>로그아웃</button></div>
+  <main class="sheet" style="padding:0">
+    <header class="head"><h2 class="name">우리 반</h2><div class="meta"><span id="who"></span></div></header>
+    <div id="accountBody"></div>
+  </main>
+</div>
+
+<div class="app" id="app" hidden>
+  <aside>
+    <button id="new" class="primary">오늘 노트 쓰기</button>
+    <div class="tabs" role="group" aria-label="보기 방식">
+      <button id="tabDay">날짜별</button>
+      <button id="tabSubject">과목별</button>
+    </div>
+    <input id="search" type="search" placeholder="노트 검색" aria-label="노트 검색">
+    <ul id="list" aria-label="노트 목록"></ul>
+    <div class="files">
+      <button id="backup">백업</button>
+      <button id="restore">불러오기</button>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+    </div>
+  </aside>
+  <div id="scrim"></div>
+  <main>
+    <div class="bar">
+      <button class="toHome">메인으로</button>
+      <button id="listBtn" aria-expanded="false">노트 목록</button>
+      <span id="status" role="status"></span>
+      <button id="recall" aria-pressed="false">복습 모드</button>
+      <button id="print">인쇄 / PDF</button>
+    </div>
+    <header class="viewhead">
+      <h1 id="viewTitle"></h1>
+      <label id="jumpWrap">다른 날짜 <input id="jump" type="date"></label>
+    </header>
+    <div id="dayTools">
+      <div id="chips" aria-label="이 날의 과목"></div>
+      <form id="addForm" autocomplete="off">
+        <input id="addName" list="subjects" placeholder="과목 이름" aria-label="추가할 과목 이름">
+        <button class="primary">과목 추가</button>
+      </form>
+      <datalist id="subjects"></datalist>
+    </div>
+    <div id="sheets"></div>
+  </main>
+</div>
+<div id="toast" role="status" hidden><span></span><button></button></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+// Whose notes this page shows: a signed-in account has its own store, so a shared tablet does not mix students' notes.
+const OWNER = (() => { try { const v = localStorage.getItem('cornell:owner') || ''; return /^[0-9a-f-]{36}$/.test(v) ? v : ''; } catch (e) { return ''; } })();
+const DB_NAME = OWNER ? 'cornell-' + OWNER : 'cornell';
+const PREFIX = OWNER ? 'cornell:user:' + OWNER + ':' : 'cornell:note:';
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const str = v => typeof v === 'string' ? v : '';
+const isDay = v => /^(19|20|21)\d\d-\d\d-\d\d$/.test(v);
+const dayOf = d => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const today = () => dayOf(new Date());
+const dayText = (v, opts) => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('ko-KR', opts); };
+const LONG = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+const SHORT = { month: 'long', day: 'numeric', weekday: 'short' };
+const shortDay = v => (v.slice(0, 4) === today().slice(0, 4) ? '' : v.slice(0, 4) + '년 ') + dayText(v, SHORT);
+const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+const notes = new Map();
+let view = { type: 'home' }, routed = '', recall = false, shown = new Set(), toastTimer;
+
+function clean(n) {
+  if (!n || typeof n !== 'object' || !str(n.id)) return null;
+  const rows = (Array.isArray(n.rows) ? n.rows : []).map(r => ({ cue: str(r && r.cue), note: str(r && r.note) }));
+  const updated = Number(n.updated) || 0;
+  return { id: n.id, subject: str(n.subject), unit: 'unit' in n ? str(n.unit) : str(n.title), // the old title becomes the unit
+    date: isDay(str(n.date)) ? n.date : dayOf(new Date(updated || Date.now())), summary: str(n.summary),
+    ink: (Array.isArray(n.ink) ? n.ink : []).filter(s => Array.isArray(s) && s.length >= 3 && s.length % 3 === 0 && s.every(Number.isFinite)),
+    inkHeight: Math.min(Math.max(Number(n.inkHeight) || 280, 280), 4000), inkText: str(n.inkText),
+    rows: rows.length ? rows : [{ cue: '', note: '' }], created: Number(n.created) || updated, updated, reviewed: Number(n.reviewed) || 0 };
+}
+const words = n => [n.subject, n.unit, n.summary, n.inkText, ...n.rows.flatMap(r => [r.cue, r.note])].join('\n');
+const isEmpty = n => !words(n).trim() && !n.ink.length;
+const subj = n => n.subject.trim();
+const subjName = s => s || '과목 미정';
+const all = () => [...notes.values()];
+const matches = n => words(n).toLowerCase().includes($('search').value.trim().toLowerCase());
+const inView = n => view.type === 'day' ? n.date === view.key : view.type === 'subject' && subj(n) === view.key;
+const byCreated = (a, b) => a.created - b.created;
+const viewNotes = () => all().filter(inView).sort(view.type === 'day' ? byCreated : (a, b) => b.date.localeCompare(a.date) || byCreated(a, b));
+const group = (list, key) => list.reduce((m, n) => m.set(key(n), [...(m.get(key(n)) || []), n]), new Map());
+const nextReview = () => all().filter(n => n.rows.some(r => r.cue.trim() && r.note.trim()))
+  .sort((a, b) => a.reviewed - b.reviewed || a.updated - b.updated)[0];
+const sheetOf = n => document.getElementById('n-' + n.id);
+
+function status(text, bad) { $('status').textContent = text; $('status').classList.toggle('bad', !!bad); }
+/* ---- storage: IndexedDB holds the notes; localStorage is only the fallback ---- */
+let db = null, ready = false, writing = false, askedPersist = false;
+const dirty = new Set(); // ids whose stored copy must be brought in line with `notes`
+const channel = 'BroadcastChannel' in window ? new BroadcastChannel(DB_NAME) : null;
+const done = tx => new Promise((ok, no) => { tx.oncomplete = () => ok(); tx.onabort = tx.onerror = () => no(tx.error); });
+function openDb() {
+  return new Promise((ok, no) => {
+    const r = indexedDB.open(DB_NAME, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('notes', { keyPath: 'id' });
+    r.onsuccess = () => ok(r.result);
+    r.onerror = r.onblocked = () => no(r.error);
+  });
+}
+async function write(ids) {
+  if (db) {
+    const tx = db.transaction('notes', 'readwrite'), store = tx.objectStore('notes'), end = done(tx);
+    for (const id of ids) if (notes.has(id)) store.put(notes.get(id)); else store.delete(id);
+    return end;
+  }
+  for (const id of ids) if (notes.has(id)) localStorage.setItem(PREFIX + id, JSON.stringify(notes.get(id))); else localStorage.removeItem(PREFIX + id);
+}
+async function flush(now) { // one write at a time, so fast typing is merged; `now` is for a page about to close
+  if (!ready || !dirty.size || (writing && !now)) return;
+  const ids = [...dirty];
+  dirty.clear(); writing = true;
+  let ok = false;
+  try { await write(ids); ok = true; } catch (e) { ids.forEach(id => dirty.add(id)); } // kept, and tried again with the next change
+  writing = false;
+  if (!ok) return status('저장 실패: 백업 버튼으로 파일에 저장하세요', true);
+  if (channel) for (const id of ids) channel.postMessage({ id, note: notes.get(id) || null });
+  if (!dirty.size) status('자동 저장됨');
+  if (!askedPersist && navigator.storage && navigator.storage.persist) { askedPersist = true; navigator.storage.persist().catch(() => {}); }
+  flush();
+}
+function save(n) { dirty.add(n.id); flush(); }
+function drop(id) { notes.delete(id); dirty.add(id); flush(); }
+addEventListener('pagehide', () => flush(true));
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(true); });
+function changed(n) { n.updated = Date.now(); save(n); drawSide(); }
+function toast(text, label, action) {
+  const [s, b] = $('toast').children;
+  clearTimeout(toastTimer);
+  s.textContent = text; b.hidden = !label; b.textContent = label || '';
+  b.onclick = () => { $('toast').hidden = true; action(); };
+  $('toast').hidden = false;
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 7000);
+}
+
+/* ---- note list, chips ---- */
+function drawSide() {
+  const days = view.type === 'day', found = all().filter(matches);
+  $('tabDay').setAttribute('aria-pressed', String(days));
+  $('tabSubject').setAttribute('aria-pressed', String(!days));
+  const groups = group(found, days ? n => n.date : subj);
+  if (days && !$('search').value.trim() && !groups.has(today())) groups.set(today(), []);
+  const keys = [...groups.keys()].sort(days ? (a, b) => b.localeCompare(a) : (a, b) => a.localeCompare(b, 'ko'));
+  $('list').replaceChildren(...keys.map(k => {
+    const list = groups.get(k).sort(byCreated), last = list.map(n => n.date).sort().pop();
+    const b = el('button', { onclick: () => go((days ? '#day/' : '#subject/') + encodeURIComponent(k)) },
+      el('b', { textContent: days ? shortDay(k) + (k === today() ? ' 오늘' : '') : subjName(k) }),
+      el('span', { textContent: days ? (list.length ? [...new Set(list.map(n => subjName(subj(n))))].join(', ') : '아직 노트 없음')
+        : `노트 ${list.length}개, 최근 ${shortDay(last)}` }));
+    b.setAttribute('aria-current', String(k === view.key));
+    return el('li', {}, b);
+  }));
+  if (!keys.length) $('list').append(el('li', { className: 'empty', textContent: $('search').value.trim() ? '검색 결과가 없습니다' : '아직 노트가 없습니다' }));
+  $('subjects').replaceChildren(...[...new Set(all().map(subj).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko')).map(value => el('option', { value })));
+  $('chips').replaceChildren(...(days ? viewNotes().filter(matches).map(n =>
+    el('button', { textContent: subjName(subj(n)), onclick: () => sheetOf(n) && sheetOf(n).scrollIntoView({ block: 'start' }) })) : []));
+}
+
+/* ---- sheets ---- */
+function field(n, value, label, placeholder, set) {
+  const t = el('textarea', { value, placeholder, rows: 1, readOnly: recall });
+  t.setAttribute('aria-label', label);
+  const w = el('div', { className: 'grow' }, t);
+  w.dataset.v = value || placeholder;
+  t.oninput = () => { w.dataset.v = t.value || placeholder; set(t.value); changed(n); };
+  return w;
+}
+function hidden(n, key, value, make) { // in recall mode, cover the answer until it is clicked
+  key = n.id + ':' + key;
+  if (!recall || !value.trim() || shown.has(key)) return make();
+  return el('button', { className: 'veil', textContent: '떠올린 뒤 눌러서 확인', onclick: () => {
+    shown.add(key); n.reviewed = Date.now(); save(n); redraw(n);
+  } });
+}
+function line(n, key, className, placeholder, type) {
+  const i = el('input', { type: type || 'text', className, value: n[key], placeholder: placeholder || '', readOnly: recall });
+  i.setAttribute('aria-label', type ? '날짜' : placeholder);
+  i.oninput = () => { if (type && !isDay(i.value)) return; n[key] = i.value; changed(n); };
+  i.onblur = () => {
+    if (type && i.value !== n.date) i.value = n.date; // an unfinished date goes back to the last valid one
+    if (key !== 'unit' && notes.get(n.id) === n && (view.type === 'day' || view.type === 'subject') && !inView(n)) {
+      drawMain();
+      toast(`${subjName(subj(n))} 노트를 옮겼습니다`, '보러 가기', () => openNote(n));
+    }
+  };
+  return i;
+}
+function sheet(n) {
+  const subject = line(n, 'subject', 'subject', '과목명');
+  subject.setAttribute('list', 'subjects');
+  const s = el('article', { className: 'sheet' + (recall ? ' recall' : ''), id: 'n-' + n.id },
+    el('header', { className: 'head' },
+      el('div', { className: 'top' }, subject, el('button', { className: 'remove', textContent: '노트 삭제', onclick: () => removeNote(n) })),
+      el('div', { className: 'meta' }, line(n, 'unit', 'unit', '단원명'), line(n, 'date', 'date', '', 'date'))),
+    el('div', { className: 'cols' }, el('div', { textContent: '핵심 단서' }), el('div', { textContent: '필기' })));
+  n.rows.forEach((r, i) => {
+    const del = el('button', { className: 'del', textContent: '×', title: '단락 삭제', onclick: () => removeRow(n, i) });
+    del.setAttribute('aria-label', '단락 삭제');
+    const row = el('div', { className: 'row' },
+      el('div', { className: 'cue' }, field(n, r.cue, '핵심 단서', i ? '' : '질문이나 키워드', v => { r.cue = v; })),
+      el('div', { className: 'note' }, hidden(n, 'r' + i, r.note, () => field(n, r.note, '필기', i ? '' : '수업이나 책의 내용을 적으세요', v => { r.note = v; }))),
+      del);
+    row.onkeydown = e => {
+      if (e.ctrlKey && e.key === 'Enter' && !e.isComposing && !recall) { e.preventDefault(); addRow(n, i + 1); }
+    };
+    s.append(row);
+  });
+  s.append(
+    el('div', { className: 'fill' }, el('div'), el('div', {}, el('button', { textContent: '+ 단락 추가', title: 'Ctrl+Enter', onclick: () => addRow(n, n.rows.length) }))),
+    el('section', { className: 'summary' }, el('h2', { textContent: '요약' }),
+      hidden(n, 's', n.summary, () => field(n, n.summary, '요약', '이 과목의 내용을 두세 문장으로 정리하세요', v => { n.summary = v; }))));
+  const used = n.ink.length || n.inkText.trim();
+  if (used || (!recall && view.type === 'day')) s.append(el('section', { className: 'pen' }, hidden(n, 'p', used ? 'ink' : '', () => pad(n))));
+  return s;
+}
+
+/* ---- handwriting: strokes are [x, y, pressure 0-9, ...] on a page 1000 units wide ---- */
+const inkPast = new Map();
+let fingerInk = false;
+function pad(n) {
+  const canvas = el('canvas', { className: 'ink' }), g = canvas.getContext('2d');
+  canvas.setAttribute('aria-label', '손글씨 칸');
+  const note = el('p', { className: 'pennote' });
+  note.setAttribute('role', 'status');
+  let stroke = null, pointer = null, erasing = false, lastType = '', before = null, scale = 1;
+
+  function trace(s) {
+    g.lineCap = g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = '#2b2410';
+    if (s.length === 3) { g.beginPath(); g.arc(s[0], s[1], 2.2, 0, 7); g.fill(); }
+    for (let i = 3; i < s.length; i += 3) {
+      g.lineWidth = 1.6 + s[i + 2] * .3;
+      g.beginPath(); g.moveTo(s[i - 3], s[i - 2]); g.lineTo(s[i], s[i + 1]); g.stroke();
+    }
+  }
+  function paint() {
+    const w = canvas.clientWidth, dpr = devicePixelRatio || 1;
+    if (!w) return;
+    scale = w / 1000;
+    canvas.style.height = n.inkHeight * scale + 'px';
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(n.inkHeight * scale * dpr);
+    g.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+    n.ink.forEach(trace);
+    if (stroke) trace(stroke);
+  }
+  const spot = e => {
+    const b = canvas.getBoundingClientRect(), p = e.pointerType === 'pen' ? e.pressure : .5;
+    return [Math.round((e.clientX - b.left) / scale), Math.round((e.clientY - b.top) / scale), Math.min(9, Math.round(p * 9))];
+  };
+  function erase([x, y]) {
+    const near = (ax, ay, bx, by) => { // distance to the drawn segment, so long fast lines are caught too
+      const dx = bx - ax, dy = by - ay, len = dx * dx + dy * dy;
+      const t = len ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / len)) : 0;
+      return Math.hypot(ax + t * dx - x, ay + t * dy - y) < 16;
+    };
+    const left = n.ink.filter(s => {
+      if (near(s[0], s[1], s[0], s[1])) return false;
+      for (let i = 3; i < s.length; i += 3) if (near(s[i - 3], s[i - 2], s[i], s[i + 1])) return false;
+      return true;
+    });
+    if (left.length !== n.ink.length) { n.ink = left; paint(); }
+  }
+  function remember(old) { const h = inkPast.get(n.id) || []; h.push(old); inkPast.set(n.id, h.slice(-40)); }
+  const usable = e => !recall && (e.pointerType !== 'touch' || fingerInk) && e.button <= 0 || (!recall && e.pointerType === 'pen');
+
+  canvas.onpointerdown = e => {
+    lastType = e.pointerType;
+    if (pointer !== null) return;
+    if (!usable(e)) { if (e.pointerType === 'touch' && !recall) note.textContent = '손가락으로 쓰려면 손가락 쓰기를 켜세요.'; return; }
+    pointer = e.pointerId; before = n.ink; note.textContent = '';
+    try { canvas.setPointerCapture(pointer); } catch (x) {}
+    if (erasing || (e.buttons & 32)) { stroke = null; erase(spot(e)); } else stroke = spot(e);
+    paint();
+  };
+  canvas.onpointermove = e => {
+    if (e.pointerId !== pointer) return;
+    const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const c of list.length ? list : [e]) {
+      const p = spot(c);
+      if (!stroke) { erase(p); continue; }
+      const k = stroke.length;
+      if (Math.hypot(p[0] - stroke[k - 3], p[1] - stroke[k - 2]) < 3) continue; // skip points too close to matter
+      stroke.push(...p); trace(stroke.slice(-6));
+    }
+  };
+  canvas.onpointerup = canvas.onpointercancel = e => {
+    if (e.pointerId !== pointer) return;
+    pointer = null;
+    if (stroke && e.type === 'pointerup') n.ink = [...n.ink, stroke];
+    stroke = null;
+    if (n.ink !== before) { remember(before); changed(n); }
+    paint();
+  };
+  // A pen writes while a finger still scrolls the page; pointerdown always comes first and says which it is.
+  canvas.addEventListener('touchstart', e => { if (!recall && (lastType === 'pen' || fingerInk)) e.preventDefault(); }, { passive: false });
+  new ResizeObserver(paint).observe(canvas);
+
+  const tool = (textContent, onclick) => el('button', { textContent, onclick });
+  const press = (b, on) => { b.setAttribute('aria-pressed', String(on)); return b; };
+  const eraser = press(tool('지우개', () => { erasing = !erasing; press(eraser, erasing); }), false);
+  const finger = press(tool('손가락 쓰기', () => {
+    fingerInk = !fingerInk; note.textContent = '';
+    for (const b of document.querySelectorAll('.finger')) press(b, fingerInk);
+  }), fingerInk);
+  finger.classList.add('finger');
+  const tools = el('div', { className: 'pentools' }, eraser,
+    tool('되돌리기', () => { const h = inkPast.get(n.id); if (h && h.length) { n.ink = h.pop(); changed(n); paint(); } }),
+    tool('모두 지우기', () => { if (n.ink.length) { remember(n.ink); n.ink = []; changed(n); paint(); note.textContent = '되돌리기를 누르면 다시 나타납니다.'; } }),
+    tool('칸 늘리기', () => { n.inkHeight = Math.min(n.inkHeight + 200, 4000); changed(n); paint(); }),
+    finger);
+  const convert = el('button', { className: 'primary', textContent: '글자로 바꾸기', onclick: async () => {
+    if (!n.ink.length) { note.textContent = '먼저 위 칸에 손글씨를 써 주세요.'; return; }
+    convert.disabled = true; note.textContent = '글자를 읽는 중입니다.';
+    try {
+      const text = await readInk(n.ink);
+      if (text === null) note.textContent = '이 기기의 브라우저에는 한글 손글씨 인식 기능이 없습니다. 위의 S펜 글자 입력 칸을 써 주세요.';
+      else if (!text.trim()) note.textContent = '글자를 알아보지 못했습니다. 조금 더 크고 또렷하게 써 주세요.';
+      else { setText([n.inkText, text].filter(Boolean).join('\n')); note.textContent = '위의 글자 입력 칸에 넣었습니다. 틀린 글자를 고쳐 주세요.'; }
+    } catch (x) { note.textContent = '글자로 바꾸지 못했습니다. 손글씨는 그대로 저장되어 있습니다.'; }
+    convert.disabled = false;
+  } });
+  convert.hidden = true;
+  if (!recall) canReadInk().then(ok => { convert.hidden = !ok; }); // offered only where the browser can read Korean
+  const box = field(n, n.inkText, 'S펜 글자 입력', '이 칸에 S펜으로 쓰면 글자로 바뀝니다', v => { n.inkText = v; });
+  box.classList.add('inktext');
+  function setText(v) { const t = box.firstChild; t.value = v; t.oninput(); }
+  function put(where) {
+    const text = n.inkText.trim();
+    if (!text) { note.textContent = '옮길 글자가 없습니다.'; return; }
+    const r = n.rows[n.rows.length - 1], add = old => [old, text].filter(Boolean).join('\n');
+    if (where === 'summary') n.summary = add(n.summary); else r[where] = add(r[where]);
+    n.inkText = '';
+    changed(n); redraw(n);
+    toast({ cue: '핵심 단서', note: '필기', summary: '요약' }[where] + '에 넣었습니다');
+  }
+  const typed = el('h2', { textContent: 'S펜 글자 입력' }), drawn = el('h2', { className: 'second', textContent: '그림·손글씨 그대로 저장' });
+  if (recall) return el('div', {}, ...(n.inkText.trim() ? [typed, box] : []), ...(n.ink.length ? [drawn, canvas] : []));
+  return el('div', {}, typed, box,
+    el('div', { className: 'pentools' }, tool('필기에 넣기', () => put('note')), tool('핵심 단서에 넣기', () => put('cue')), tool('요약에 넣기', () => put('summary'))),
+    el('details', { className: 'help' }, el('summary', { textContent: 'S펜으로 써도 글자가 안 나올 때' }),
+      el('p', { textContent: '갤럭시탭 설정 > 유용한 기능 > S펜 > S펜으로 텍스트 입력하기를 켜세요. 기종에 따라 메뉴 이름이 조금 다를 수 있습니다. 또렷하게 쓸수록 잘 인식됩니다.' })),
+    drawn, tools, canvas, el('div', { className: 'pentools' }, convert), note);
+}
+let inkReadable;
+function canReadInk() {
+  inkReadable = inkReadable || (async () => {
+    if (!('createHandwritingRecognizer' in navigator)) return false;
+    try { (await navigator.createHandwritingRecognizer({ languages: ['ko'] })).finish(); return true; } catch (e) { return false; }
+  })();
+  return inkReadable;
+}
+async function readInk(ink) { // null when this browser cannot read Korean handwriting
+  if (!('createHandwritingRecognizer' in navigator)) return null;
+  const want = { languages: ['ko'] };
+  let reader;
+  try {
+    const query = navigator.queryHandwritingRecognizer;
+    if (query && !(await query.call(navigator, want))) return null;
+    reader = await navigator.createHandwritingRecognizer(want);
+  } catch (e) { return null; }
+  try {
+    const drawing = reader.startDrawing({ recognitionType: 'text', inputType: 'stylus', alternatives: 1 });
+    for (const s of ink) {
+      const st = new HandwritingStroke();
+      for (let i = 0; i < s.length; i += 3) st.addPoint({ x: s[i], y: s[i + 1] });
+      drawing.addStroke(st);
+    }
+    const found = await drawing.getPrediction();
+    return found && found[0] ? found[0].text : '';
+  } finally { reader.finish(); }
+}
+function redraw(n) { const s = sheetOf(n); if (s) s.replaceWith(sheet(n)); }
+
+function drawMain() {
+  const day = view.type === 'day', total = viewNotes(), list = total.filter(matches);
+  $('viewTitle').textContent = day ? dayText(view.key, LONG) : view.none ? '과목별 보기' : subjName(view.key);
+  $('jumpWrap').hidden = !day;
+  $('dayTools').hidden = !day || recall;
+  if (day) $('jump').value = view.key;
+  $('recall').setAttribute('aria-pressed', String(recall));
+  $('recall').textContent = recall ? '복습 끝내기' : '복습 모드';
+  const kids = [];
+  let last = '';
+  for (const n of list) {
+    if (!day && n.date !== last) kids.push(el('h2', { className: 'dayhead', textContent: dayText(last = n.date, LONG) }));
+    kids.push(sheet(n));
+  }
+  if (!list.length) kids.push(el('p', { className: 'none', textContent:
+    total.length ? '여기에는 검색 결과가 없습니다. 노트 목록에서 다른 항목을 골라 보세요.'
+    : day ? '과목 이름을 넣고 과목 추가를 누르세요. 여러 과목을 이어서 추가할 수 있습니다.' : '노트를 쓰면 과목별로 모아 볼 수 있습니다.' }));
+  $('sheets').replaceChildren(...kids);
+  drawSide();
+}
+
+/* ---- home and routing ---- */
+function drawHome() {
+  const list = all(), due = nextReview(), set = (id, on, text) => { $(id).disabled = !on; $(id).querySelector('.note').textContent = text; };
+  const days = new Set(list.map(n => n.date)).size, subjects = new Set(list.map(subj)).size;
+  set('goDays', days, days ? `${days}일 동안 쓴 노트를 날짜순으로 봅니다.` : '노트를 쓰면 여기서 볼 수 있습니다.');
+  set('goSubjects', subjects, subjects ? `${subjects}개 과목의 노트를 모아 봅니다.` : '노트를 쓰면 여기서 볼 수 있습니다.');
+  set('goReview', due, !due ? '단서와 필기를 채우면 복습할 수 있습니다.'
+    : `${label(due)} (${due.reviewed ? '마지막 복습 ' + new Date(due.reviewed).toLocaleDateString('ko-KR') : '아직 복습하지 않음'})`);
+  $('recent').replaceChildren(...(list.length ? list.sort((a, b) => b.updated - a.updated).slice(0, 4).map(n =>
+    el('button', { textContent: label(n), onclick: () => openNote(n) })) : ['아직 쓴 노트가 없습니다.']));
+}
+const label = n => [subjName(subj(n)), n.unit.trim()].filter(Boolean).join(', ');
+function drawer(on) {
+  $('app').classList.toggle('drawer', on);
+  $('listBtn').setAttribute('aria-expanded', String(on));
+}
+function parse(hash) {
+  const j = /^#join\/([0-9A-Za-z]{6,20})$/.exec(hash);
+  if (j) return { type: 'account', join: j[1].toUpperCase() };
+  if (hash === '#account') return { type: 'account' };
+  const m = /^#(day|subject)(?:\/(.*))?$/.exec(hash);
+  if (!m) return { type: hash === '#example' ? 'example' : 'home' };
+  let key = '';
+  try { key = decodeURIComponent(m[2] || ''); } catch (e) {}
+  if (m[1] === 'day') return { type: 'day', key: isDay(key) ? key : today() };
+  return { type: 'subject', key, none: m[2] === undefined };
+}
+function render(hash) {
+  routed = hash;
+  drawer(false);
+  view = parse(hash);
+  recall = false; shown.clear();
+  const page = ['home', 'example', 'account'].includes(view.type) ? view.type : 'app';
+  for (const v of ['home', 'example', 'account', 'app']) $(v).hidden = v !== page;
+  if (page !== 'app') $('search').value = '';
+  if (page === 'app') drawMain(); else if (page === 'home') drawHome(); else if (page === 'account' && window.drawAccount) window.drawAccount();
+}
+function go(hash) { location.hash = hash; render(hash); scrollTo(0, 0); }
+function openNote(n, study) {
+  $('search').value = '';
+  go('#day/' + n.date);
+  if (study) setRecall(true);
+  if (sheetOf(n)) sheetOf(n).scrollIntoView({ block: 'start' });
+}
+function writeToday() { $('search').value = ''; go('#day/' + today()); $('addName').focus(); }
+function showDays() { go('#day/' + (all().map(n => n.date).sort().pop() || today())); }
+function showSubjects() {
+  const first = all().map(subj).sort((a, b) => a.localeCompare(b, 'ko')).find(Boolean);
+  go(first !== undefined ? '#subject/' + encodeURIComponent(first) : notes.size ? '#subject/' : '#subject');
+}
+function setRecall(on) { recall = on; shown.clear(); drawMain(); }
+
+/* ---- editing ---- */
+function addNote(subject) {
+  const now = Math.max(Date.now(), ...all().map(n => n.created + 1));
+  const n = clean({ id: uid(), subject, unit: '', date: view.key, created: now, updated: Date.now() });
+  notes.set(n.id, n); save(n);
+  $('search').value = '';
+  drawMain();
+  $('addName').value = '';
+  if (subject) $('addName').focus(); // ready for the next subject of the day
+  else { sheetOf(n).scrollIntoView({ block: 'start' }); sheetOf(n).querySelector('.subject').focus(); }
+}
+function addRow(n, at) {
+  n.rows.splice(at, 0, { cue: '', note: '' });
+  changed(n); redraw(n);
+  sheetOf(n).querySelectorAll('.note textarea')[at].focus();
+}
+function removeRow(n, i) {
+  const [r] = n.rows.splice(i, 1);
+  const filler = n.rows.length ? null : { cue: '', note: '' };
+  if (filler) n.rows.push(filler);
+  changed(n); redraw(n);
+  if (r.cue || r.note) toast('단락을 삭제했습니다', '되돌리기', () => {
+    const target = notes.get(n.id); if (!target) return;
+    const only = target.rows[0];
+    if (filler && target.rows.length === 1 && !only.cue && !only.note) target.rows.pop();
+    target.rows.splice(i, 0, r); changed(target);
+    if (sheetOf(target)) redraw(target); else openNote(target);
+  });
+}
+function removeNote(n) {
+  drop(n.id); drawMain();
+  toast(`${subjName(subj(n))} 노트를 삭제했습니다`, '되돌리기', () => {
+    notes.set(n.id, n); save(n);
+    if (inView(n)) drawMain(); else if (view.type === 'home') drawHome(); else openNote(n);
+  });
+}
+
+/* ---- controls ---- */
+$('listBtn').onclick = () => drawer(true);
+$('scrim').onclick = () => drawer(false);
+addEventListener('keydown', e => { if (e.key === 'Escape') drawer(false); });
+$('goExample').onclick = () => go('#example');
+$('goNew').onclick = $('exampleNew').onclick = $('new').onclick = writeToday;
+$('goDays').onclick = $('tabDay').onclick = showDays;
+$('goSubjects').onclick = $('tabSubject').onclick = showSubjects;
+$('goReview').onclick = () => { const n = nextReview(); if (n) openNote(n, true); };
+for (const b of document.querySelectorAll('.toHome')) b.onclick = () => go('#home');
+addEventListener('hashchange', () => { if (location.hash !== routed) render(location.hash); });
+$('jump').onchange = () => { if (isDay($('jump').value) && $('jump').value !== view.key) go('#day/' + $('jump').value); };
+$('addForm').onsubmit = e => { e.preventDefault(); addNote($('addName').value.trim()); };
+$('search').oninput = drawMain;
+$('print').onclick = () => window.print();
+$('recall').onclick = () => setRecall(!recall);
+
+$('backup').onclick = () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ app: 'cornell', notes: all() }, null, 2)], { type: 'application/json' }));
+  el('a', { href: url, download: `코넬노트-${today()}.json` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+$('restore').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const f = $('file').files[0]; $('file').value = '';
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (!Array.isArray(data.notes)) throw 0;
+    let count = 0;
+    for (const n of data.notes.map(clean)) {
+      const mine = n && notes.get(n.id);
+      if (!n || isEmpty(n) || (mine && mine.updated >= n.updated)) continue; // keep the newer copy
+      notes.set(n.id, n); count++;
+      dirty.add(n.id);
+    }
+    flush();
+    render(routed);
+    toast(count ? `노트 ${count}개를 불러왔습니다` : '새로 불러올 노트가 없습니다');
+  } catch (e) { toast('코넬 노트 백업 파일이 아닙니다'); }
+};
+
+if (channel) channel.onmessage = e => { // another tab changed a note
+  const { id, note } = e.data || {}, n = clean(note);
+  if (!str(id) || dirty.has(id) || (note && !n)) return;
+  const before = notes.get(id), was = !!before && inView(before);
+  if (n) notes.set(id, n); else notes.delete(id);
+  if (view.type === 'home') return drawHome();
+  if (view.type === 'example' || view.type === 'account') return;
+  const after = notes.get(id);
+  if (was || (after && inView(after))) drawMain(); else drawSide();
+};
+
+(async function start() {
+  const keep = n => { // the newer copy wins; pages with nothing written on them are dropped
+    const mine = notes.get(n.id);
+    if (isEmpty(n)) dirty.add(n.id); else if (!mine || mine.updated < n.updated) { notes.set(n.id, n); return true; }
+  };
+  try {
+    const opened = await openDb();
+    const r = opened.transaction('notes').objectStore('notes').getAll();
+    const rows = await new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+    db = opened;
+    db.onversionchange = () => db.close();
+    rows.map(clean).forEach(n => n && keep(n));
+  } catch (e) { db = null; }
+  const moved = [];
+  try {
+    for (const key of Object.keys(localStorage)) if (key.startsWith(PREFIX)) {
+      let n = null;
+      try { n = clean(JSON.parse(localStorage.getItem(key))); } catch (e) {} // leave unreadable data untouched
+      if (!n) continue;
+      if (keep(n)) dirty.add(n.id);
+      moved.push(key);
+    }
+  } catch (e) {}
+  if (db && moved.length) { // the old copies go only after the new ones are safely stored
+    const ids = [...dirty];
+    try {
+      await write(ids);
+      ids.forEach(id => dirty.delete(id));
+      for (const key of moved) localStorage.removeItem(key);
+    } catch (e) { status('저장 실패: 백업 버튼으로 파일에 저장하세요', true); }
+  }
+  ready = true;
+  render(location.hash || '#home');
+  flush();
+})();
+</script>
+<script src="config.js"></script>
+<script src="account.js"></script>
+</body>
+</html>

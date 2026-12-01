@@ -1,0 +1,9 @@
+.env
+.env.*
+node_modules/
+supabase/.temp/
+supabase/.branches/
+.claude/
+코넬노트-*.json
+desktop.ini
+Thumbs.db
