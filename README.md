@@ -20,7 +20,7 @@
 
 ### 2. Supabase
 1. 새 프로젝트를 만듭니다. 지역은 서울(ap-northeast-2)을 권합니다.
-2. SQL Editor에서 `supabase/migrations`의 파일을 이름 순서대로 한 번씩 실행합니다. (`..._accounts.sql`, `..._guides.sql`)
+2. SQL Editor에서 `supabase/migrations`의 파일을 이름 순서대로 한 번씩 실행합니다. (`..._accounts.sql`, `..._guides.sql`, `..._leave.sql`)
 3. 교사 이메일을 SQL Editor에서 등록합니다. 이 주소는 저장소 파일에 적지 마세요.
    ```sql
    insert into public.approved_teachers (email) values ('선생님이메일@example.com');

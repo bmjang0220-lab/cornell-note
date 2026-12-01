@@ -10,7 +10,7 @@
 .draft .row:last-child { border-bottom: 0; }
 .draft .cue, .draft .note { padding: 8px 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .guide .start { margin-top: 14px; font-size: 17px; padding: 10px 18px; }
-.guidenote { padding: 8px 26px 8px 30px; border-bottom: 1px solid var(--line); background: var(--veil); }
+.guidenote { padding: 8px 26px 8px 30px; border-bottom: 1px solid var(--line); background: var(--veil); position: sticky; top: 62px; z-index: 1; max-height: 34vh; overflow-y: auto; }
 .guidenote summary { cursor: pointer; padding: 4px 0; }
 .guidenote p { margin: 4px 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
 

@@ -18,6 +18,8 @@
 .invite > div { flex: 1 1 240px; min-width: 0; }
 .invite code { display: block; overflow-wrap: anywhere; word-break: break-all; font-size: 14px; margin-bottom: 8px; }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.finish { margin-top: 18px; }
+.finish summary { cursor: pointer; color: var(--soft); padding: 8px 0; }
 .oops { color: var(--rule); font-weight: 600; }
 @media (max-width: 760px) { .panel { padding: 16px 12px; } }
 @media (pointer: coarse) { .panel input:not([type="checkbox"]) { min-height: 44px; font-size: 16px; } }

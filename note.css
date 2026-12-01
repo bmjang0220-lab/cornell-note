@@ -1,0 +1,40 @@
+/* Writing screen: subject tabs, folding pen area, menus, text size */
+#sheets .cue .grow, #sheets .note .grow, #sheets .summary .grow { font-size: var(--fs, 18px); font-weight: inherit; }
+#sheets .inktext { font-size: calc(var(--fs, 18px) + 3px); }
+#sheets .cue textarea, .draft .cue { color: #7d2a20; }
+.guide .message, .guidenote p { font-size: var(--fs, 18px); }
+
+#status { margin-right: auto; border-radius: 999px; padding: 4px 14px; font-size: 15px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); }
+#status:empty { visibility: hidden; }
+#status.good::before { content: "✓ "; color: #2c6b2f; }
+#status.busy { color: var(--soft); }
+#status.bad { background: var(--rule); border-color: var(--rule); color: #fff; }
+
+#dayTools { align-items: stretch; }
+#chips button { font: 400 20px/1.2 var(--display); font-synthesis: none; border-radius: 10px; padding: 10px 20px; min-height: 48px; max-width: 260px; }
+#addForm input, #addForm button { min-height: 48px; }
+
+.more { position: relative; flex: none; }
+.more > summary { list-style: none; cursor: pointer; border: 1px solid var(--line); background: var(--paper); border-radius: 6px; padding: 6px 12px; font-size: 14px; white-space: nowrap; user-select: none; }
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary:hover, .more[open] > summary { background: var(--hover); }
+.pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 3; min-width: 190px; padding: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgb(43 36 16 / .22); display: flex; flex-direction: column; gap: 8px; }
+.pop button { width: 100%; text-align: left; }
+.pop label { font-size: 14px; color: var(--soft); }
+.head .pop input { border: 1px solid var(--line); background: #fffdf2; width: 100%; min-height: 40px; color: var(--ink); }
+.pentools .pop { right: auto; left: 0; }
+.head .pop .remove { color: var(--rule); border-color: var(--line); }
+
+#sheets .sheet { min-height: 360px; }
+.fill { min-height: 24px; }
+.row.blank .del { display: none; }
+.pentoggle { font-size: 17px; padding: 10px 20px; }
+.pen > .pentoggle + div { margin-top: 14px; }
+#recall, .bar .toHome, .bar #listBtn { font-size: 16px; padding: 8px 16px; }
+.bar .more > summary { font-size: 16px; padding: 8px 16px; }
+
+@media (pointer: coarse) {
+  .more > summary { min-height: 44px; padding: 9px 16px; font-size: 16px; }
+  #chips button, .pentoggle { min-height: 52px; }
+}
+@media print { .more, .pentoggle, .row.blank, .guidenote { display: none !important; } }

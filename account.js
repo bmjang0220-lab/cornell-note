@@ -115,9 +115,8 @@
     if (mine.length) parts.push(panel(el('h3', { textContent: '내 반' }), el('ul', { className: 'people' }, ...mine.map(m => {
       const room = rooms.find(c => c.id === m.class_id);
       return el('li', {}, el('span', { textContent: `${room ? room.name : '반'}, ${m.display_name}` }),
-        el('span', { className: 'quiet', textContent: m.approved_at ? '참여 중' : '선생님 승인을 기다리는 중' }),
-        confirmBtn('반 나가기', '정말 나가기', b => act(b, () => ok(api.from('class_members').delete().eq('class_id', m.class_id).eq('student_id', user.id)), '반에서 나갔습니다')));
-    }))));
+        el('span', { className: 'quiet', textContent: m.approved_at ? '참여 중' : '선생님 승인을 기다리는 중' }));
+    })), p('반을 잘못 골랐거나 나가야 하면 선생님께 말씀드리세요.', 'quiet')));
     if (!parts.length) parts.push(panel(el('h3', { textContent: '아직 참여한 반이 없습니다' }), p('선생님이 보여 주는 QR을 태블릿 카메라로 찍으면 참여할 수 있습니다.'), btn('초대 다시 확인', drawAccount)));
     return parts;
   }
@@ -182,6 +181,17 @@
       el('form', { onsubmit: e => { e.preventDefault(); act(add, () => ok(api.from('class_email_invites').insert({ class_id: c.id, email: mail.value.trim().toLowerCase() })), '초대 목록에 넣었습니다'); } }, mail, add));
     if (mails.length) box.append(el('ul', { className: 'people' }, ...mails.map(m => el('li', {}, el('span', { textContent: m.email }),
       btn('초대 취소', e => act(e.target, () => ok(api.from('class_email_invites').delete().eq('class_id', c.id).eq('email', m.email)), '초대를 취소했습니다'))))));
+    if (members.length || mails.length || invite) {
+      const name = el('input', { placeholder: c.name, maxLength: 40 });
+      name.setAttribute('aria-label', '확인을 위한 반 이름');
+      const end = el('button', { textContent: '학년 마치기' });
+      end.disabled = true;
+      name.oninput = () => { end.disabled = name.value.trim() !== c.name.trim(); };
+      box.append(el('details', { className: 'finish' }, el('summary', { textContent: '학년 마치기' }),
+        p(`학생 ${members.length}명을 모두 내보내고 초대를 끝냅니다. 되돌릴 수 없습니다. 학생의 노트와 보낸 안내말은 지우지 않습니다.`),
+        p('계속하려면 반 이름을 그대로 적어 주세요.', 'quiet'),
+        el('form', { onsubmit: e => { e.preventDefault(); if (!end.disabled) act(end, () => ok(api.rpc('finish_class', { p_class: c.id })), '학년을 마쳤습니다'); } }, name, end)));
+    }
     return box;
   }
   function qrImage(text, name) {
