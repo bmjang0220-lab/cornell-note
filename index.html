@@ -204,6 +204,7 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
 <link rel="stylesheet" href="account.css?v=2">
 <link rel="stylesheet" href="guide.css?v=4">
 <link rel="stylesheet" href="note.css?v=4">
+<link rel="stylesheet" href="class.css?v=5">
 </head>
 <body>
 <div class="page cover" id="home">
@@ -214,6 +215,8 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
     </header>
     <nav aria-label="메뉴">
       <button class="row menu" id="goGuide" hidden><span class="cue">오늘의 안내말</span><span class="note"></span></button>
+      <button class="row menu" id="goComments" hidden><span class="cue">새 코멘트</span><span class="note"></span></button>
+      <button class="row menu" id="goClass" hidden><span class="cue">학생 노트</span><span class="note">학생이 쓴 노트를 보고 코멘트를 남깁니다.</span></button>
       <button class="row menu" id="goNew"><span class="cue">새 노트 쓰기</span><span class="note">오늘 배운 과목을 차례로 적습니다.</span></button>
       <button class="row menu" id="goDays"><span class="cue">날짜별 보기</span><span class="note"></span></button>
       <button class="row menu" id="goSubjects"><span class="cue">과목별 보기</span><span class="note"></span></button>
@@ -254,6 +257,14 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
   </section>
 </div>
 
+<div class="page account" id="class" hidden>
+  <div class="bar"><button class="toHome">메인으로</button></div>
+  <main class="sheet" style="padding:0">
+    <header class="head"><h2 class="name">학생 노트</h2></header>
+    <div id="classBody"></div>
+  </main>
+</div>
+
 <div class="page account" id="guides" hidden>
   <div class="bar"><button class="toHome">메인으로</button><button id="guideList" style="margin-right:auto" hidden>안내말 목록</button></div>
   <main class="sheet" style="padding:0">
@@ -291,6 +302,7 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
       <button class="toHome">메인으로</button>
       <button id="listBtn" aria-expanded="false">노트 목록</button>
       <span id="status" role="status"></span>
+      <span id="cloud" hidden></span>
       <button id="recall" aria-pressed="false">복습 모드</button>
       <details class="more"><summary>더 보기</summary><div class="pop">
         <button id="bigger">글씨 크게</button>
@@ -348,6 +360,7 @@ function clean(n) {
     date: isDay(str(n.date)) ? n.date : dayOf(new Date(updated || Date.now())), summary: str(n.summary),
     ink: (Array.isArray(n.ink) ? n.ink : []).filter(s => Array.isArray(s) && s.length >= 3 && s.length % 3 === 0 && s.every(Number.isFinite)),
     inkHeight: Math.min(Math.max(Number(n.inkHeight) || 280, 280), 4000), inkText: str(n.inkText),
+    ver: Number(n.ver) || 0, synced: Number(n.synced) || 0, // where this note stands with the server; see sync.js
     guide: str(n.guide), guideText: str(n.guideText), // the teacher's guide this page was started from
     rows: rows.length ? rows : [{ cue: '', note: '' }], created: Number(n.created) || updated, updated, reviewed: Number(n.reviewed) || 0 };
 }
@@ -400,8 +413,8 @@ async function flush(now) { // one write at a time, so fast typing is merged; `n
   if (!askedPersist && navigator.storage && navigator.storage.persist) { askedPersist = true; navigator.storage.persist().catch(() => {}); }
   flush();
 }
-function save(n) { dirty.add(n.id); status('저장 중', 'busy'); flush(); }
-function drop(id) { notes.delete(id); dirty.add(id); flush(); }
+function save(n) { dirty.add(n.id); status('저장 중', 'busy'); flush(); if (window.noteSaved) window.noteSaved(n); }
+function drop(id) { if (window.noteDropped && notes.has(id)) window.noteDropped(notes.get(id)); notes.delete(id); dirty.add(id); flush(); }
 addEventListener('pagehide', () => flush(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(true); });
 function changed(n) { n.updated = Date.now(); save(n); drawSide(); }
@@ -437,6 +450,8 @@ function drawSide() {
   const tab = (id, textContent) => {
     const b = el('button', { textContent, onclick: () => { dayTab = id; drawMain(); } });
     b.setAttribute('aria-pressed', String(dayTab === id));
+    const n = notes.get(id);
+    if (n && window.newComments && window.newComments(n)) b.append(Object.assign(el('span', { className: 'dot' }), { title: '새 코멘트' }));
     return b;
   };
   $('chips').replaceChildren(...tabs.map(n => tab(n.id, subjName(subj(n)))), ...(tabs.length > 1 ? [tab('all', '전체 보기')] : []));
@@ -510,6 +525,7 @@ function sheet(n) {
   s.append(
     el('section', { className: 'summary' }, el('h2', { textContent: '요약' }),
       hidden(n, 's', n.summary, () => field(n, n.summary, '요약', '이 과목의 내용을 두세 문장으로 정리하세요', v => { n.summary = v; }))));
+  if (!recall && window.paintComments) { const tc = el('section', { className: 'tc', hidden: true }); tc.dataset.id = n.id; s.append(tc); window.paintComments(s); }
   const used = n.ink.length || n.inkText.trim();
   if (recall) { if (used) s.append(el('section', { className: 'pen' }, hidden(n, 'p', 'ink', () => pad(n)))); return s; }
   const open = penOpen.has(n.id) ? penOpen.get(n.id) : !!used; // folded until needed, so the page stays short
@@ -524,6 +540,7 @@ function sheet(n) {
 
 /* ---- handwriting: strokes are [x, y, pressure 0-9, ...] on a page 1000 units wide ---- */
 const inkPast = new Map();
+let drawingId = ''; // the note a pen is on right now
 let fingerInk = false;
 function pad(n) {
   const canvas = el('canvas', { className: 'ink' }), g = canvas.getContext('2d');
@@ -574,7 +591,7 @@ function pad(n) {
     lastType = e.pointerType;
     if (pointer !== null) return;
     if (!usable(e)) { if (e.pointerType === 'touch' && !recall) note.textContent = '손가락으로 쓰려면 손가락 쓰기를 켜세요.'; return; }
-    pointer = e.pointerId; before = n.ink; note.textContent = '';
+    pointer = e.pointerId; drawingId = n.id; before = n.ink; note.textContent = '';
     try { canvas.setPointerCapture(pointer); } catch (x) {}
     if (erasing || (e.buttons & 32)) { stroke = null; erase(spot(e)); } else stroke = spot(e);
     paint();
@@ -592,7 +609,7 @@ function pad(n) {
   };
   canvas.onpointerup = canvas.onpointercancel = e => {
     if (e.pointerId !== pointer) return;
-    pointer = null;
+    pointer = null; drawingId = '';
     if (stroke && e.type === 'pointerup') n.ink = [...n.ink, stroke];
     stroke = null;
     if (n.ink !== before) { remember(before); changed(n); }
@@ -705,6 +722,7 @@ function drawMain() {
 
 /* ---- home and routing ---- */
 function drawHome() {
+  if (window.homeComments) window.homeComments();
   const list = all(), due = nextReview(), set = (id, on, text) => { $(id).disabled = !on; $(id).querySelector('.note').textContent = text; };
   const days = new Set(list.map(n => n.date)).size, subjects = new Set(list.map(subj)).size;
   set('goDays', days, days ? `${days}일 동안 쓴 노트를 날짜순으로 봅니다.` : '노트를 쓰면 여기서 볼 수 있습니다.');
@@ -723,6 +741,7 @@ function parse(hash) {
   const j = /^#join\/([0-9A-Za-z]{6,20})$/.exec(hash);
   if (j) return { type: 'account', join: j[1].toUpperCase() };
   if (hash === '#account') return { type: 'account' };
+  if (hash === '#class') return { type: 'class' };
   const g = /^#guides(?:\/(new|[0-9a-f-]{36}))?$/.exec(hash);
   if (g) return { type: 'guides', key: g[1] || '' };
   const m = /^#(day|subject)(?:\/(.*))?$/.exec(hash);
@@ -738,10 +757,10 @@ function render(hash) {
   view = parse(hash);
   recall = false; shown.clear();
   dayTab = nextTab; nextTab = '';
-  const page = ['home', 'example', 'account', 'guides'].includes(view.type) ? view.type : 'app';
-  for (const v of ['home', 'example', 'account', 'guides', 'app']) $(v).hidden = v !== page;
+  const page = ['home', 'example', 'account', 'guides', 'class'].includes(view.type) ? view.type : 'app';
+  for (const v of ['home', 'example', 'account', 'guides', 'class', 'app']) $(v).hidden = v !== page;
   if (page !== 'app') $('search').value = '';
-  if (page === 'app') drawMain(); else if (page === 'home') drawHome(); else if (page === 'account' && window.drawAccount) window.drawAccount(); else if (page === 'guides' && window.drawGuidePage) window.drawGuidePage();
+  if (page === 'app') drawMain(); else if (page === 'home') drawHome(); else if (page === 'account' && window.drawAccount) window.drawAccount(); else if (page === 'guides' && window.drawGuidePage) window.drawGuidePage(); else if (page === 'class' && window.drawClassPage) window.drawClassPage();
 }
 function go(hash) { location.hash = hash; render(hash); scrollTo(0, 0); }
 function openNote(n, study) {
@@ -843,10 +862,12 @@ $('file').onchange = async () => {
     for (const n of data.notes.map(clean)) {
       const mine = n && notes.get(n.id);
       if (!n || isEmpty(n) || (mine && mine.updated >= n.updated)) continue; // keep the newer copy
+      n.ver = mine ? mine.ver : 0; n.synced = mine ? mine.synced : 0;
       notes.set(n.id, n); count++;
       dirty.add(n.id);
     }
     flush();
+    if (window.syncNow) window.syncNow();
     render(routed);
     toast(count ? `노트 ${count}개를 불러왔습니다` : '새로 불러올 노트가 없습니다');
   } catch (e) { toast('코넬 노트 백업 파일이 아닙니다'); }
@@ -856,6 +877,10 @@ if (channel) channel.onmessage = e => { // another tab changed a note
   const { id, note } = e.data || {}, n = clean(note);
   if (!str(id) || dirty.has(id) || (note && !n)) return;
   const before = notes.get(id), was = !!before && inView(before);
+  if (n && before && before.updated >= n.updated) { // nothing newer to read: only take over where it stands with the server
+    if (before.updated === n.updated && n.ver >= before.ver) { before.ver = n.ver; before.synced = Math.max(before.synced, n.synced); }
+    return;
+  }
   if (n) notes.set(id, n); else notes.delete(id);
   if (view.type === 'home') return drawHome();
   if (view.type !== 'day' && view.type !== 'subject') return;
@@ -902,6 +927,8 @@ if (channel) channel.onmessage = e => { // another tab changed a note
 <!-- raise v when one of these files changes, so browsers do not keep an old copy -->
 <script src="config.js?v=2"></script>
 <script src="guide.js?v=4"></script>
-<script src="account.js?v=4"></script>
+<script src="sync.js?v=5"></script>
+<script src="class.js?v=5"></script>
+<script src="account.js?v=5"></script>
 </body>
 </html>

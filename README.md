@@ -7,6 +7,8 @@
 | `index.html` | 노트 앱 |
 | `account.js`, `account.css` | 구글 로그인, 반, QR·이메일 초대 |
 | `guide.js`, `guide.css` | 교사의 오늘의 안내말과 필기 초안 |
+| `sync.js` | 승인된 학생의 노트를 서버와 맞추고 코멘트를 받아 옴 |
+| `class.js`, `class.css` | 교사의 학생 노트 보기와 코멘트 |
 | `config.js` | Supabase 주소와 공개 키. 비워 두면 로그인 없이 동작 |
 | `supabase/migrations` | 데이터베이스 구조와 접근 권한 |
 | `fonts` | 글꼴 |
@@ -20,7 +22,7 @@
 
 ### 2. Supabase
 1. 새 프로젝트를 만듭니다. 지역은 서울(ap-northeast-2)을 권합니다.
-2. SQL Editor에서 `supabase/migrations`의 파일을 이름 순서대로 한 번씩 실행합니다. (`..._accounts.sql`, `..._guides.sql`, `..._leave.sql`)
+2. SQL Editor에서 `supabase/migrations`의 파일을 이름 순서대로 한 번씩 실행합니다. (`..._accounts.sql`, `..._guides.sql`, `..._leave.sql`, `..._notes.sql`)
 3. 교사 이메일을 SQL Editor에서 등록합니다. 이 주소는 저장소 파일에 적지 마세요.
    ```sql
    insert into public.approved_teachers (email) values ('선생님이메일@example.com');
@@ -43,7 +45,8 @@ Supabase의 Project URL과 publishable(또는 anon) 키를 `config.js`에 넣습
 ## 학생 개인정보
 - 구글 로그인 시 이메일, 이름, 프로필 사진 주소가 Supabase 인증 정보에 저장되고, 반에서 쓰는 이름과 승인 시각이 따로 저장됩니다.
 - 만 14세 미만 학생은 **로그인 전에** 보호자 동의를 받고, 교사가 동의서를 확인한 뒤 승인합니다.
-- 노트는 현재 각 기기의 브라우저에만 저장되며 계정별로 나뉩니다. 서버로 보내지 않습니다.
+- 승인된 학생이 승인 뒤에 쓰거나 고친 노트(필기, 요약, 손글씨와 그림 포함)는 Supabase에 저장되고, 본인과 담당 교사만 봅니다. 교사 코멘트와 확인 시각도 저장됩니다.
+- 로그인하지 않았거나 승인 전인 노트는 기기에만 저장됩니다.
 
 ## 글꼴
 배민 주아와 강원교육모두를 사용합니다. 강원교육모두는 브라우저에서 열리도록 자간 정보(`kern`)를 뺀 사본입니다. 공개하기 전에 각 배포처의 최신 사용 조건을 확인하세요.
