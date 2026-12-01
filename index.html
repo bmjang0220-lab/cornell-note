@@ -201,7 +201,7 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
 }
 @media print { .help { display: none; } .inktext, .cue .grow, .note .grow, .summary .grow { min-height: 0; } }
 </style>
-<link rel="stylesheet" href="account.css">
+<link rel="stylesheet" href="account.css?v=2">
 </head>
 <body>
 <div class="page cover" id="home">
@@ -831,7 +831,8 @@ if (channel) channel.onmessage = e => { // another tab changed a note
   flush();
 })();
 </script>
-<script src="config.js"></script>
-<script src="account.js"></script>
+<!-- raise v when one of these files changes, so browsers do not keep an old copy -->
+<script src="config.js?v=2"></script>
+<script src="account.js?v=2"></script>
 </body>
 </html>
