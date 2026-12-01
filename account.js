@@ -223,6 +223,8 @@
         if ((event === 'SIGNED_OUT' || event === 'SIGNED_IN') && id !== OWNER) setTimeout(() => own(id), 0);
       });
     } catch (e) { offline = true; }
+    if (api && user) window.Account = { api, user, role, ok, explain, confirmBtn };
+    window.dispatchEvent(new Event('cornell-account'));
     if (failed || back) history.replaceState(null, '', home() + '#account'), render('#account');
     if (failed) toast('로그인을 마치지 못했습니다. 다시 시도해 주세요.');
     drawMenu();

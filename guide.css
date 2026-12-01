@@ -1,0 +1,36 @@
+/* Daily guides: student panel and teacher editor */
+#goExample { margin-top: 14px; border: 0; background: none; padding: 4px 0; color: var(--soft); text-decoration: underline; }
+#guideBox { max-width: 1000px; margin: 0 auto 18px; }
+#guideBox > button { font-size: 17px; padding: 10px 18px; }
+.guide { background: var(--paper); border: 1px solid var(--line); border-left: 6px solid var(--rule); margin-top: 12px; padding: 16px 22px 18px; }
+.guide h3 { margin: 0 0 6px; font: 400 24px/1.3 var(--display); overflow-wrap: anywhere; }
+.guide h4 { margin: 14px 0 4px; font-size: 15px; color: var(--soft); font-weight: 400; }
+.guide .message { margin: 0; font-size: 18px; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 62ch; }
+.draft { border: 1px solid var(--line); --cue: 30%; }
+.draft .row:last-child { border-bottom: 0; }
+.draft .cue, .draft .note { padding: 8px 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.guide .start { margin-top: 14px; font-size: 17px; padding: 10px 18px; }
+.guidenote { padding: 8px 26px 8px 30px; border-bottom: 1px solid var(--line); background: var(--veil); }
+.guidenote summary { cursor: pointer; padding: 4px 0; }
+.guidenote p { margin: 4px 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.editor label.f { display: flex; flex-direction: column; gap: 2px; font-size: 15px; color: var(--soft); }
+.editor input, .editor select, .editor textarea { font: inherit; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; background: #fffdf2; padding: 6px 10px; width: 100%; min-height: 40px; }
+.editor textarea { resize: vertical; min-height: 96px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.levels { border: 0; margin: 0 0 14px; padding: 0; }
+.levels legend { padding: 0; font-size: 15px; color: var(--soft); }
+.levels label { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
+.levels input { width: 20px; min-height: 20px; height: 20px; flex: none; margin: 3px 0 0; accent-color: var(--accent); }
+.drow { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr) auto; gap: 8px; margin-bottom: 8px; align-items: start; }
+.drow.one { grid-template-columns: minmax(0, 1fr) auto; }
+.drow textarea { min-height: 64px; }
+.editor .buttons { margin-top: 14px; }
+.ginfo { flex: 1 1 260px; }
+.ginfo b { display: block; overflow-wrap: anywhere; }
+.people .tag { flex: none; font-size: 14px; color: var(--soft); }
+.people .tag.on { color: var(--rule); font-weight: 600; }
+.people.wide { max-width: none; }
+@media (pointer: coarse) { .editor input, .editor select { min-height: 44px; } .editor input, .editor select, .editor textarea { font-size: 16px; } .guidenote summary { padding: 10px 0; } }
+@media (max-width: 760px) { .guidenote { padding: 8px 12px; } }
+@media print { #guideBox, .guidenote { display: none !important; } }
