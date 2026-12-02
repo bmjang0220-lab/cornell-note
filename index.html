@@ -206,7 +206,7 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
 <link rel="stylesheet" href="guide.css?v=4">
 <link rel="stylesheet" href="note.css?v=4">
 <link rel="stylesheet" href="class.css?v=5">
-<link rel="stylesheet" href="ux.css?v=11">
+<link rel="stylesheet" href="ux.css?v=13">
 </head>
 <body>
 <div class="page cover" id="home">
@@ -231,20 +231,19 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
       <div class="group"><h2 class="grouphead">오늘</h2>
         <button class="row menu lead" id="goNew"><span class="cue">새 노트 쓰기</span><span class="note">오늘 배운 과목을 차례로 적습니다.</span></button>
         <button class="row menu" id="goGuide" hidden><span class="cue">오늘의 안내말</span><span class="note"></span></button>
+        <button class="row menu" id="goClass" hidden><span class="cue">학생 노트</span><span class="note">학생이 쓴 노트를 보고 코멘트를 남깁니다.</span></button>
         <button class="row menu" id="goComments" hidden><span class="cue">새 코멘트</span><span class="note"></span></button>
       </div>
-      <div class="group"><h2 class="grouphead">다시 보기</h2>
-        <button class="row menu" id="goDays"><span class="cue">날짜별 보기</span><span class="note"></span></button>
-        <button class="row menu" id="goSubjects"><span class="cue">과목별 보기</span><span class="note"></span></button>
-        <button class="row menu" id="goReview"><span class="cue">복습하기</span><span class="note"></span></button>
-      </div>
-      <div class="group"><h2 class="grouphead">우리 반</h2>
-        <button class="row menu" id="goClass" hidden><span class="cue">학생 노트</span><span class="note">학생이 쓴 노트를 보고 코멘트를 남깁니다.</span></button>
-        <button class="row menu" id="goAccount" hidden><span class="cue">우리 반</span><span class="note"></span></button>
+      <!-- Used less often, so one small line; the descriptions stay for screen readers -->
+      <div class="group compact"><h2 class="grouphead">다시 보기</h2>
+        <button class="menu" id="goDays"><span class="cue">날짜별</span><span class="note"></span></button>
+        <button class="menu" id="goSubjects"><span class="cue">과목별</span><span class="note"></span></button>
+        <button class="menu" id="goReview"><span class="cue">복습하기</span><span class="note"></span></button>
       </div>
     </nav>
-    <div class="fill"><div></div><div></div></div>
-    <section class="summary"><h2>최근 노트</h2><div id="recent"></div><button id="goExample">필기법 처음 배우기</button> <a class="policy" href="privacy.html">개인정보 처리방침</a></section>
+    <section class="summary"><h2>최근 노트</h2><div id="recent"></div>
+      <div class="links"><button class="menu" id="goAccount" hidden><span class="cue">우리 반</span><span class="note"></span></button><button id="goExample">필기법 처음 배우기</button><a class="policy" href="privacy.html">개인정보 처리방침</a></div>
+    </section>
   </main>
 </div>
 
@@ -779,6 +778,7 @@ function drawHome() {
   set('goSubjects', subjects, subjects ? `${subjects}개 과목의 노트를 모아 봅니다.` : '노트를 쓰면 여기서 볼 수 있습니다.');
   set('goReview', due, !due ? '단서와 필기를 채우면 복습할 수 있습니다.'
     : `${label(due)} (${due.reviewed ? '마지막 복습 ' + new Date(due.reviewed).toLocaleDateString('ko-KR') : '아직 복습하지 않음'})`);
+  $('goReview').classList.toggle('due', !!due && Date.now() - due.reviewed > 86400000); // a page waiting a day or more to be recalled
   $('recent').replaceChildren(...(list.length ? list.sort((a, b) => b.updated - a.updated).slice(0, 4).map(n =>
     el('button', { textContent: label(n), onclick: () => openNote(n) })) : ['아직 쓴 노트가 없습니다.']));
 }

@@ -57,3 +57,21 @@
 .tabdel:hover { background: var(--hover); }
 @media (max-width: 600px) { #subjectPick { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media print { #subjectPick, #addOpen, .tabdel { display: none !important; } }
+
+/* Home: today's work large, looking back as one short line, the rest as small links */
+.cover .sheet { min-height: 0; }
+.group.compact { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 30px 14px; }
+.group.compact .grouphead { padding: 0; margin-right: 4px; font-size: 15px; }
+.group.compact .menu { display: inline-flex; width: auto; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); padding: 0; }
+.group.compact .menu .cue { display: block; padding: 8px 18px; border: 0; font-size: 18px; }
+.group.compact .menu .note, .links .menu .note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.group.compact .menu:hover:not(:disabled) { background: var(--hover); }
+.group.compact .menu.due { border-color: var(--rule); background: #fde7d9; }
+.group.compact .menu.due .cue::after { content: ""; display: inline-block; width: 9px; height: 9px; margin-left: 7px; border-radius: 50%; background: var(--rule); vertical-align: middle; }
+.group.compact .menu:disabled { opacity: .55; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 14px; }
+.links > * { margin: 0 !important; }
+.links .menu, .links #goExample { width: auto; border: 0; background: none; padding: 4px 0; color: var(--soft); text-decoration: underline; font-size: 14px; display: inline; }
+.links .menu .cue { display: inline; padding: 0; font: inherit; color: inherit; border: 0; }
+@media (pointer: coarse) { .group.compact .menu .cue { padding: 11px 20px; } .links .menu, .links #goExample, .links a { padding: 10px 0; } }
+@media (max-width: 760px) { .group.compact { padding: 10px 12px 12px; } }
