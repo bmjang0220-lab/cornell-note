@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>코넬 노트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
 <style>
 /* Use an installed copy when there is one, otherwise the files in fonts/. */
 @font-face { font-family: "Note Title"; font-display: swap; src: local("BM JUA"), local("BM JUA_TTF"), local("배달의민족 주아"), url("fonts/BMJUA.ttf") format("truetype"); }
@@ -12,8 +15,8 @@
 :root {
   --desk: #ececea; --paper: #ffffff; --ink: #2b2b2b; --soft: #6b6b69; --line: #dcdcd9;
   --rule: #b5483f; --accent: #333333; --accent-ink: #ffffff; --hover: #f2f2f0; --veil: #f1f1ef;
-  --display: "Note Title", "BM JUA", "배달의민족 주아", "BM JUA_TTF", "Malgun Gothic", sans-serif;
-  --sans: "Note Body", "GangwonEduAll Light", "강원교육모두 Light", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --display: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --sans: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -118,7 +121,7 @@ aside h1 button { font: inherit; border: 0; background: none; padding: 2px 4px; 
 .howto li { margin-bottom: 6px; }
 .sample .sheet + .sheet { margin-top: 24px; }
 
-.cover h1, .viewhead h1, .dayhead, .head .subject, .sample h2.name, .howto h2, .menu .cue { font-family: var(--display); font-weight: 400; font-synthesis: none; letter-spacing: 0; }
+.cover h1, .viewhead h1, .dayhead, .head .subject, .sample h2.name, .howto h2, .menu .cue { font-family: var(--display); font-weight: 700; font-synthesis: none; letter-spacing: 0; }
 
 #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 8px; display: flex; gap: 14px; align-items: center; max-width: calc(100vw - 32px); }
 #toast button { background: none; border: 0; color: inherit; text-decoration: underline; padding: 0; }
@@ -202,12 +205,13 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
 }
 @media print { .help { display: none; } .inktext, .cue .grow, .note .grow, .summary .grow { min-height: 0; } }
 </style>
-<link rel="stylesheet" href="account.css?v=16">
-<link rel="stylesheet" href="guide.css?v=16">
-<link rel="stylesheet" href="note.css?v=16">
-<link rel="stylesheet" href="class.css?v=16">
-<link rel="stylesheet" href="ux.css?v=16">
-<link rel="stylesheet" href="theme.css?v=1">
+<link rel="stylesheet" href="account.css?v=17">
+<link rel="stylesheet" href="guide.css?v=17">
+<link rel="stylesheet" href="note.css?v=17">
+<link rel="stylesheet" href="class.css?v=17">
+<link rel="stylesheet" href="ux.css?v=17">
+<link rel="stylesheet" href="theme.css?v=2">
+<link rel="stylesheet" href="room.css?v=2">
 </head>
 <body>
 <div class="page cover" id="home">
@@ -218,8 +222,8 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
     </header>
     <section id="todayBox" hidden aria-label="오늘">
       <h2 id="hello"></h2>
-      <div id="cards"></div>
       <div id="stamps" aria-label="이번 주 도장"></div>
+      <div id="rooms" aria-label="과목 대화"></div>
     </section>
     <section id="welcome" hidden aria-label="처음 오셨나요?">
       <div class="who">
@@ -294,6 +298,12 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
       <li><b>복습:</b> 다음 날, 일주일 뒤에 다시 떠올려 보면 오래 기억나요.</li>
     </ol>
   </section>
+</div>
+
+<div class="page" id="room" hidden>
+  <div class="roombar"><button id="roomBack" aria-label="대화 목록으로">← 목록</button><div id="roomTitle"></div></div>
+  <div id="roomBody" role="log" aria-label="선생님과 나눈 이야기"></div>
+  <div class="composer"><button class="primary" id="roomWrite">오늘 노트 쓰기</button></div>
 </div>
 
 <div class="page account" id="class" hidden>
@@ -850,6 +860,7 @@ function drawMain() {
 function drawHome() {
   drawToday();
   if (window.homeComments) window.homeComments();
+  if (!$('todayBox').hidden) $('goComments').hidden = true; // students see new comments in the subject list
   const list = all(), due = nextReview(), set = (id, on, text) => { $(id).disabled = !on; $(id).querySelector('.note').textContent = text; };
   const days = new Set(list.map(n => n.date)).size, subjects = new Set(list.map(subj)).size;
   set('goDays', days, days ? `${days}일 동안 쓴 노트를 날짜순으로 봅니다.` : '노트를 쓰면 여기서 볼 수 있습니다.');
@@ -870,6 +881,8 @@ function parse(hash) {
   if (j) return { type: 'account', join: j[1].toUpperCase() };
   if (hash === '#account') return { type: 'account' };
   if (hash === '#class') return { type: 'class' };
+  const rm = /^#room\/(.+)$/.exec(hash);
+  if (rm) { let key = ''; try { key = decodeURIComponent(rm[1]); } catch (e) {} if (key) return { type: 'room', key }; }
   const g = /^#guides(?:\/(new|[0-9a-f-]{36}))?$/.exec(hash);
   if (g) return { type: 'guides', key: g[1] || '' };
   const m = /^#(day|subject)(?:\/(.*))?$/.exec(hash);
@@ -886,10 +899,10 @@ function render(hash) {
   recall = false; shown.clear();
   pick(false);
   dayTab = nextTab; nextTab = '';
-  const page = ['home', 'example', 'account', 'guides', 'class'].includes(view.type) ? view.type : 'app';
-  for (const v of ['home', 'example', 'account', 'guides', 'class', 'app']) $(v).hidden = v !== page;
+  const page = ['home', 'example', 'account', 'guides', 'class', 'room'].includes(view.type) ? view.type : 'app';
+  for (const v of ['home', 'example', 'account', 'guides', 'class', 'room', 'app']) $(v).hidden = v !== page;
   if (page !== 'app') $('search').value = '';
-  if (page === 'app') drawMain(); else if (page === 'home') drawHome(); else if (page === 'account' && window.drawAccount) window.drawAccount(); else if (page === 'guides' && window.drawGuidePage) window.drawGuidePage(); else if (page === 'class' && window.drawClassPage) window.drawClassPage();
+  if (page === 'app') drawMain(); else if (page === 'home') drawHome(); else if (page === 'account' && window.drawAccount) window.drawAccount(); else if (page === 'guides' && window.drawGuidePage) window.drawGuidePage(); else if (page === 'class' && window.drawClassPage) window.drawClassPage(); else if (page === 'room' && window.drawRoom) window.drawRoom();
 }
 function go(hash) { location.hash = hash; render(hash); scrollTo(0, 0); }
 function openNote(n, study) {
@@ -920,7 +933,8 @@ function drawToday() {
   $('hello').textContent = callName() + '오늘 뭐 배웠어?';
   const card = (s, line2, onclick, extra) => paint(el('button', { className: 'scard' + (extra ? ' ' + extra : ''), onclick },
     el('span', { className: 'pic', textContent: lookOf(s)[0] }), el('b', { textContent: subjName(s) }), el('span', { className: 'sub', textContent: line2 })), s);
-  $('cards').replaceChildren(
+  if (window.drawRooms) return drawStamps(), window.drawRooms($('rooms'));
+  $('rooms').replaceChildren(
     ...fresh.map(g => card(g.subject, '새 안내말이 왔어요', () => window.openGuides(), 'new')),
     ...mine.map(n => {
       const done = parts(n).map(([, on]) => on), talk = window.newComments && window.newComments(n);
@@ -928,7 +942,10 @@ function drawToday() {
       return card(subj(n), line2, () => openNote(n), (complete(n) ? 'done' : '') + (talk ? ' talk' : ''));
     }),
     el('button', { className: 'scard add', onclick: () => writeToday(true) }, el('span', { className: 'pic', textContent: '＋' }), el('b', { textContent: '과목 추가' }), el('span', { className: 'sub', textContent: '오늘 배운 과목 고르기' })));
-  const week = weekDays(), names = ['월', '화', '수', '목', '금'];
+  drawStamps();
+}
+function drawStamps() {
+  const day = today(), week = weekDays(), names = ['월', '화', '수', '목', '금'];
   const got = week.filter(d => all().some(n => n.date === d && complete(n))).length;
   $('stamps').replaceChildren(el('span', { className: 'label', textContent: `이번 주 도장 ${got}개` }), ...week.map((d, i) => {
     const on = all().some(n => n.date === d && complete(n));
@@ -1005,9 +1022,9 @@ $('subjectPick').append(...SUBJECTS.map(s => el('button', { textContent: s, oncl
 $('search').oninput = drawMain;
 $('print').onclick = () => window.print();
 addEventListener('pointerdown', e => { for (const d of document.querySelectorAll('details.more[open]')) if (!d.contains(e.target)) d.open = false; });
-const look = { size: 1, bold: true, paper: 0 };
+const look = { size: 1, bold: false, paper: 0 };
 const PAPERS = ['빈칸', '줄', '모눈'];
-try { const v = JSON.parse(localStorage.getItem('cornell:look')); if (v) { look.size = [0, 1, 2, 3].includes(v.size) ? v.size : 1; look.bold = v.bold !== false; look.paper = [0, 1, 2].includes(v.paper) ? v.paper : 0; } } catch (e) {}
+try { const v = JSON.parse(localStorage.getItem('cornell:look2')); if (v) { look.size = [0, 1, 2, 3].includes(v.size) ? v.size : 1; look.bold = v.bold === true; look.paper = [0, 1, 2].includes(v.paper) ? v.paper : 0; } } catch (e) {}
 function setLook() {
   document.documentElement.style.setProperty('--fs', [16, 18, 21, 25][look.size] + 'px');
   document.documentElement.style.setProperty('--fw', look.bold ? 700 : 400);
@@ -1015,7 +1032,7 @@ function setLook() {
   $('bold').setAttribute('aria-pressed', String(look.bold));
   document.body.classList.remove('paper-1', 'paper-2'); if (look.paper) document.body.classList.add('paper-' + look.paper);
   $('paperBtn').textContent = '필기 칸: ' + PAPERS[look.paper];
-  try { localStorage.setItem('cornell:look', JSON.stringify(look)); } catch (e) {}
+  try { localStorage.setItem('cornell:look2', JSON.stringify(look)); } catch (e) {}
 }
 $('bigger').onclick = () => { look.size++; setLook(); };
 $('smaller').onclick = () => { look.size--; setLook(); };
@@ -1119,9 +1136,10 @@ if (channel) channel.onmessage = e => { // another tab changed a note
 </script>
 <!-- raise v when one of these files changes, so browsers do not keep an old copy -->
 <script src="config.js?v=2"></script>
-<script src="guide.js?v=15"></script>
-<script src="sync.js?v=15"></script>
+<script src="guide.js?v=17"></script>
+<script src="sync.js?v=17"></script>
 <script src="class.js?v=15"></script>
+<script src="room.js?v=2"></script>
 <script src="account.js?v=9"></script>
 </body>
 </html>

@@ -69,6 +69,20 @@
     toggle.setAttribute('aria-expanded', String(on));
     box.replaceChildren(toggle, ...(on ? list.map(g => card(g, btn(started(g) ? '쓰던 노트로 가기' : '초안으로 시작하기', () => start(g), 'primary start'))) : []));
   }
+  let recent = { list: [], at: 0, busy: false };
+  window.recentGuides = () => { // guides of the last three weeks, for the subject rooms
+    const a = acct();
+    if (!a || a.role !== 'student') return [];
+    if (!recent.busy && Date.now() - recent.at > 20000) {
+      recent.busy = true;
+      const from = dayOf(new Date(Date.now() - 21 * 864e5));
+      a.ok(a.api.from('guides').select(COLUMNS).gte('day', from).not('sent_at', 'is', null).order('day').limit(300))
+        .then(list => { const changed = JSON.stringify(list) !== JSON.stringify(recent.list); recent = { list, at: Date.now(), busy: false }; if (changed && (view.type === 'home' || view.type === 'room')) render(routed); })
+        .catch(() => { recent = { ...recent, at: Date.now(), busy: false }; });
+    }
+    return recent.list;
+  };
+  window.startGuide = g => start(g);
   window.homeGuides = () => { // today's guides the student has not started, for the home cards
     const a = acct();
     if (!a || a.role !== 'student') return [];

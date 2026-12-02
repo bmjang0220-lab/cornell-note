@@ -33,7 +33,7 @@
 #welcome { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; padding: 18px 30px; border-bottom: 2px solid var(--line); background: #f4f4f2; }
 #welcome[hidden] { display: none; }
 #welcome .who { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 8px; }
-#welcome h2 { margin: 0; font: 400 24px/1.3 var(--display); }
+#welcome h2 { margin: 0; font: 700 24px/1.3 var(--display); }
 #welcome p { margin: 0; flex: 1; word-break: keep-all; }
 #welcome .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 #welcome button { font-size: 16px; padding: 10px 16px; align-self: flex-start; }
@@ -43,9 +43,9 @@
 /* Subjects come from a fixed list of ten */
 #subjectPick { flex-basis: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 10px; border: 2px dashed var(--line); border-radius: 12px; background: var(--paper); }
 #subjectPick[hidden] { display: none; }
-#subjectPick button { font: 400 20px/1.2 var(--display); font-synthesis: none; min-height: 52px; border-radius: 10px; }
+#subjectPick button { font: 700 20px/1.2 var(--display); font-synthesis: none; min-height: 52px; border-radius: 10px; }
 #addOpen { min-height: 48px; font-size: 16px; }
-.head select.subject { flex: 1; min-width: 0; max-width: 260px; font: 400 32px/1.3 var(--display); color: var(--ink); background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 2px 6px; cursor: pointer; }
+.head select.subject { flex: 1; min-width: 0; max-width: 260px; font: 700 32px/1.3 var(--display); color: var(--ink); background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 2px 6px; cursor: pointer; }
 .head select.subject:hover, .head select.subject:focus-visible { border-color: var(--line); background: #ffffff; }
 .head select.subject:disabled { appearance: none; cursor: default; }
 
@@ -79,7 +79,7 @@
 /* A: the coach bar and the box it points at */
 .coach { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 12px 26px 12px 30px; background: #e8f3d6; border-bottom: 2px solid #2c6b2f; }
 .coach[hidden] { display: none; }
-.coach b { font: 400 22px/1.3 var(--display); color: #2c6b2f; }
+.coach b { font: 700 22px/1.3 var(--display); color: #2c6b2f; }
 .coach > span { flex: 1 1 260px; font-size: 17px; word-break: keep-all; }
 .coach .buttons { display: flex; gap: 8px; margin-left: auto; }
 .coach button { font-size: 16px; padding: 9px 16px; }
@@ -120,12 +120,12 @@
 /* Friendlier home: a greeting, today's subjects as cards, and this week's stamps */
 #todayBox { padding: 22px 30px 20px; border-bottom: 2px solid var(--line); }
 #todayBox[hidden] { display: none; }
-#hello { margin: 0 0 14px; font: 400 clamp(24px, 4vw, 30px)/1.3 var(--display); }
+#hello { margin: 0 0 14px; font: 700 clamp(24px, 4vw, 30px)/1.3 var(--display); }
 #cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 .scard { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 112px; padding: 14px 16px; border: 2px solid transparent; border-radius: 18px; background: var(--sbg, #f4f4f2); color: var(--sfg, var(--ink)); text-align: left; white-space: normal; cursor: pointer; }
 .scard:hover { background: var(--sbg, #f4f4f2); border-color: var(--sfg); }
 .scard .pic { font-size: 30px; line-height: 1.1; }
-.scard b { font: 400 22px/1.3 var(--display); }
+.scard b { font: 700 22px/1.3 var(--display); }
 .scard .sub { font-size: 14px; opacity: .9; }
 .scard.done { border-color: var(--sfg); }
 .scard.new, .scard.talk { border-color: var(--rule); }
@@ -136,7 +136,7 @@
 #stamps .label { font-size: 15px; color: var(--soft); margin-right: 4px; }
 .stamp { width: 52px; height: 52px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; text-align: center; font-size: 15px; color: var(--soft); border: 2px dashed var(--line); background: var(--paper); line-height: 1.1; }
 .stamp.today { border-color: var(--soft); }
-.stamp.on { border: 3px double var(--rule); color: var(--rule); background: #fff0ea; font: 400 12px/1.15 var(--display); transform: rotate(-8deg); padding: 4px; }
+.stamp.on { border: 3px double var(--rule); color: var(--rule); background: #fff0ea; font: 700 12px/1.15 var(--display); transform: rotate(-8deg); padding: 4px; }
 @media (max-width: 760px) { #todayBox { padding: 18px 12px; } #cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stamp { width: 46px; height: 46px; } }
 
 /* Softer pages: rounded, with the subject's own colour instead of red ruled lines */

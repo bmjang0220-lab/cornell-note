@@ -11,7 +11,7 @@
 #status.bad { background: var(--rule); border-color: var(--rule); color: #fff; }
 
 #dayTools { align-items: stretch; }
-#chips button { font: 400 20px/1.2 var(--display); font-synthesis: none; border-radius: 10px; padding: 10px 20px; min-height: 48px; max-width: 260px; }
+#chips button { font: 700 20px/1.2 var(--display); font-synthesis: none; border-radius: 10px; padding: 10px 20px; min-height: 48px; max-width: 260px; }
 #addForm input, #addForm button { min-height: 48px; }
 
 .more { position: relative; flex: none; }

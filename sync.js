@@ -120,8 +120,16 @@
     for (const [id, items] of group(list, c => c.note_id)) comments.set(id, items);
     window.paintComments();
     if (view.type === 'home') drawHome();
+    if (view.type === 'room') window.drawRoom();
     if (view.type === 'day' || view.type === 'subject') drawSide();
   }
+  window.commentsFor = id => comments.get(id) || [];
+  window.seeComments = async (id, button) => { // the student says they have read the teacher's comments on a note
+    const a = student(); if (!a) return toast('인터넷 연결을 확인해 주세요');
+    if (button) button.disabled = true;
+    try { await a.ok(a.api.rpc('seen_comments', { p_note: id })); await pullComments(a); if (view.type === 'room') window.drawRoom(); }
+    catch (e) { if (button) button.disabled = false; toast(a.explain(e)); }
+  };
   window.newComments = n => (comments.get(n.id) || []).filter(c => !c.seen_at).length;
   window.paintComments = root => {
     for (const box of (root || document).querySelectorAll('.tc')) {
