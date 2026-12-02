@@ -59,6 +59,7 @@
     return true;
   }
   async function signIn() {
+    if (!api) return toast(offline ? '인터넷에 연결되지 않았습니다.' : '준비 중입니다. 잠시 뒤 다시 눌러 주세요.');
     if (view.join) keep.set('cornell:join', view.join);
     try { await ok(api.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: home(), queryParams: { prompt: 'select_account' } } })); }
     catch (e) { toast('구글 로그인을 시작하지 못했습니다.'); }
@@ -221,12 +222,15 @@
   /* ---- start ---- */
   const syncHash = () => { routed = location.hash; view = parse(routed); };
   function drawMenu() {
+    $('welcome').hidden = !!(user || OWNER); // only before anyone has signed in on this browser
     $('goAccount').hidden = false;
     $('goAccount').querySelector('.note').textContent = user ? (role === 'teacher' ? '반과 학생을 관리합니다.' : '내 반을 확인합니다.') : OWNER ? '반 정보를 확인합니다.' : '구글 계정으로 로그인하고 반에 참여합니다.';
   }
   window.drawAccount = drawAccount;
   $('goAccount').onclick = () => go('#account');
   $('signOut').onclick = signOut;
+  $('welcomeTeacher').onclick = $('welcomeStudent').onclick = signIn;
+  $('welcomeTry').onclick = () => $('goNew').click();
   (async () => {
     drawMenu();
     const failed = /[?&#]error(_description)?=/.test(location.search + location.hash);
