@@ -27,15 +27,41 @@
         if (c.seen_at) { const read = Date.parse(c.seen_at); list.push({ t: Number.isFinite(read) ? read : said + 1, day: n.date, kind: 'seen', c, n }); }
       }
     }
+    for (const f of starList()) if (f.mine && f.note_id && notes.has(f.note_id) && subj(notes.get(f.note_id)) === subject)
+      list.push({ t: Date.parse(f.created_at), day: notes.get(f.note_id).date, kind: 'starred', f });
     for (const g of window.recentGuides ? window.recentGuides() : []) if (g.subject === subject) list.push({ t: stamp(Date.parse(g.sent_at), g.day), day: g.day, kind: 'guide', g });
     return list.sort((a, b) => a.day.localeCompare(b.day) || a.t - b.t);
   }
   const begun = g => all().find(n => n.guide === g.id);
-  const unread = evs => evs.filter(e => (e.kind === 'guide' && !begun(e.g)) || (e.kind === 'comment' && !e.c.seen_at)).length;
+  const STAR = '⭐';
+  let stars = { list: [], at: 0, busy: false };
+  const SEEN = 'cornell:starSeen:' + OWNER;
+  function starList() { // praised notes shown to this student's classes
+    const a = acct();
+    if (!a || a.role !== 'student') return [];
+    if (!stars.busy && Date.now() - stars.at > 20000) {
+      stars.busy = true;
+      a.ok(a.api.rpc('featured_list')).then(list => {
+        const changed = JSON.stringify(list) !== JSON.stringify(stars.list);
+        stars = { list, at: Date.now(), busy: false };
+        if (changed && (view.type === 'home' || view.type === 'room')) render(routed);
+      }).catch(() => { stars = { ...stars, at: Date.now(), busy: false }; });
+    }
+    return stars.list;
+  }
+  const seenAt = () => { try { return Number(localStorage.getItem(SEEN)) || 0; } catch (e) { return 0; } };
+  async function takeDown(id, b) {
+    const a = acct(); if (!a) return;
+    b.disabled = true;
+    try { await a.ok(a.api.rpc('unfeature', { p_id: id })); stars.at = 0; toast('칭찬 노트에서 내렸어요'); starList(); }
+    catch (e) { b.disabled = false; toast(a.explain(e)); }
+  }
+  const unread = evs => evs.filter(e => e.kind !== 'starred').filter(e => (e.kind === 'guide' && !begun(e.g)) || (e.kind === 'comment' && !e.c.seen_at)).length;
   function preview(e) {
     if (e.kind === 'guide') return '선생님: ' + (firstLine(e.g.message) || `${e.g.subject} 안내말을 보냈어요`);
     if (e.kind === 'comment') return '선생님: ' + firstLine(e.c.body);
     if (e.kind === 'seen') return '나: 확인했어요';
+    if (e.kind === 'starred') return '선생님: 내 노트가 칭찬 노트에 올라갔어요 ⭐';
     return '나: ' + (complete(e.n) ? '노트 완성 ✓' : parts(e.n).map(([name, on]) => (on ? '✓' : '○') + name).join(' '));
   }
 
@@ -44,7 +70,11 @@
     const subjects = [...new Set([...all().map(subj), ...(window.recentGuides ? window.recentGuides().map(g => g.subject) : [])])].filter(Boolean);
     const rooms = subjects.map(s => { const evs = events(s); return { s, evs, last: evs[evs.length - 1] }; }).filter(r => r.last)
       .sort((a, b) => b.last.day.localeCompare(a.last.day) || b.last.t - a.last.t);
-    box.replaceChildren(...rooms.map(({ s, evs, last }) => {
+    const praised = starList(), fresh = praised.filter(f => Date.parse(f.created_at) > seenAt()).length;
+    const starRow = praised.length ? [el('button', { className: 'roomrow star', onclick: () => go('#room/' + encodeURIComponent(STAR)) }, el('span', { className: 'avatar starav', textContent: STAR }),
+      el('span', { className: 'rtxt' }, el('b', { textContent: '칭찬 노트' }), el('span', { textContent: '선생님: ' + (praised[0].praise || '잘 쓴 노트를 소개해요') })),
+      el('span', { className: 'rmeta' }, el('span', { textContent: short(Date.parse(praised[0].created_at)) }), ...(fresh ? [el('span', { className: 'badge', textContent: String(fresh) })] : [])))] : [];
+    box.replaceChildren(...starRow, ...rooms.map(({ s, evs, last }) => {
       const count = unread(evs);
       return el('button', { className: 'roomrow', onclick: () => go('#room/' + encodeURIComponent(s)) }, avatar(s),
         el('span', { className: 'rtxt' }, el('b', { textContent: s }), el('span', { textContent: preview(last) })),
@@ -69,8 +99,34 @@
         ...rows.map(r => el('span', { className: 'mini' }, el('span', { textContent: r.cue || ' ' }), el('span', { textContent: r.note || ' ' }))),
         el('span', { className: 'open', textContent: '노트 펼쳐서 쓰기 ›' }))));
   }
+  function starRoom(box) { // the class's praised notes, oldest first
+    $('roomTitle').replaceChildren(el('span', { className: 'avatar starav', textContent: STAR }), el('span', { textContent: '칭찬 노트' }));
+    $('roomWrite').parentElement.hidden = true;
+    const list = starList().slice().reverse(), kids = [];
+    try { localStorage.setItem(SEEN, String(Date.now())); } catch (e) {}
+    let day = '';
+    for (const f of list) {
+      const t = Date.parse(f.created_at), d = Number.isFinite(t) ? dayOf(new Date(t)) : today(), n = clean({ ...f.data, id: 'star-' + f.id });
+      if (!n) continue;
+      if (d !== day) kids.push(el('div', { className: 'daychip', textContent: dayText(day = d, LONG) }));
+      const who = f.mine ? '내 노트예요 ⭐' : (f.display_name ? f.display_name.replace(/^\s*\d+\s*번?\s*/, '') + ' 친구의 노트' : '우리 반 친구의 노트');
+      const holder = el('div', { className: 'starpaper', hidden: true });
+      const show = btn(`📝 ${subjName(subj(n))}${n.unit.trim() ? ' · ' + n.unit.trim() : ''} 노트 보기`, () => {
+        holder.hidden = !holder.hidden;
+        if (!holder.hidden && !holder.children.length && window.paperView) holder.append(window.paperView(n));
+        show.setAttribute('aria-expanded', String(!holder.hidden));
+      }, 'primary');
+      kids.push(bubble('them', [who, f.praise].filter(Boolean).join('\n'), short(t), show,
+        ...(f.mine ? [window.Account.confirmBtn('내려 주세요', '정말 내리기', b => takeDown(f.id, b))] : [])), holder);
+    }
+    if (!kids.length) kids.push(el('p', { className: 'empty', textContent: '아직 칭찬 노트가 없어요.' }));
+    box.replaceChildren(...kids);
+  }
   window.drawRoom = () => {
-    const s = view.key, evs = events(s), box = $('roomBody');
+    const s = view.key, box = $('roomBody');
+    $('roomWrite').parentElement.hidden = false;
+    if (s === STAR) return starRoom(box);
+    const evs = events(s);
     $('roomTitle').replaceChildren(avatar(s), el('span', { textContent: s }));
     const kids = [];
     let day = '';
@@ -84,6 +140,9 @@
       } else if (e.kind === 'comment') {
         const c = e.c;
         kids.push(bubble('them', c.body, short(e.t), ...(c.seen_at ? [] : [btn('확인했어요', b => window.seeComments(e.n.id, b.target), 'primary')])));
+      } else if (e.kind === 'starred') {
+        kids.push(bubble('them', '선생님이 이 노트를 반 친구들에게 칭찬 노트로 보여 주고 있어요 ⭐' + (e.f.praise ? '\n"' + e.f.praise + '"' : ''), short(e.t),
+          window.Account.confirmBtn('내려 주세요', '정말 내리기', b => takeDown(e.f.id, b))));
       } else kids.push(bubble('me', '확인했어요 👍', short(e.t)));
     }
     if (!evs.length) kids.push(el('p', { className: 'empty', textContent: '아직 대화가 없어요. 아래 버튼으로 오늘 노트를 시작해 보세요.' }));

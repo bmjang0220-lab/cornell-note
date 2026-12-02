@@ -49,3 +49,10 @@
 #room:not([hidden]) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 #room .roombar, #room .composer, #roomBody { width: 100%; }
 #roomBody { flex: 1; padding-bottom: 24px; }
+
+/* Praised notes */
+.avatar.starav { background: #fff4d6; color: #8a5a00; }
+.roomrow.star .rtxt b { color: #8a5a00; }
+.starpaper { align-self: stretch; max-width: 900px; }
+.starpaper .sheet { margin: 0; }
+.bubble .confirm, .bubble button + button { margin-left: 6px; }

@@ -65,3 +65,9 @@ body { background: var(--desk); }
   body { background: #fff; }
   #sheets .sheet { background: #fff; border: 0; padding: 0; }
 }
+
+/* Read-only pages (teacher view, praised notes) in the same quiet grey */
+.readonly .head { border-bottom: 1px solid var(--frame); }
+.readonly .cols > :first-child, .readonly .cue { border-right: 1px solid var(--frame); }
+.readonly .summary { border-top: 1px solid var(--frame); }
+.readonly .cue { color: #4a4a48; }

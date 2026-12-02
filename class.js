@@ -66,9 +66,10 @@
       const kid = kids.find(k => k.student_id === pick.student);
       if (!kid) return body(...(pick.day === today() ? [lesson(kids, seen, guides, said)] : []), tools, roster(kids, seen, guides, said));
       const list = seen.filter(h => h.owner_id === kid.student_id);
-      const rows = list.length ? await a.ok(a.api.from('notes').select('id, data').eq('owner_id', kid.student_id).in('id', list.map(h => h.id)).limit(200)) : [];
+      const [rows, stars] = await Promise.all([list.length ? a.ok(a.api.from('notes').select('id, data').eq('owner_id', kid.student_id).in('id', list.map(h => h.id)).limit(200)) : [],
+        a.ok(a.api.rpc('featured_list'))]);
       if (mine !== turn) return;
-      body(tools, ...onePerson(kids, kid, rows, said));
+      body(tools, ...onePerson(kids, kid, rows, said, stars.filter(f => f.class_id === pick.room && f.owner_id === kid.student_id)));
     } catch (e) { if (mine === turn) body(panel(p(a.explain(e), 'oops'), btn('다시 불러오기', window.drawClassPage))); }
   };
   function toolbar(rooms, subjects) {
@@ -115,13 +116,13 @@
         return el('li', {}, el('span', { className: 'ginfo' }, el('b', { textContent: k.display_name }), info.join(' / ')), open);
       })));
   }
-  function onePerson(kids, kid, rows, said) {
+  function onePerson(kids, kid, rows, said, stars) {
     const at = kids.indexOf(kid), move = (to, text) => { const b = btn(text, () => { pick.student = to ? to.student_id : ''; window.drawClassPage(); scrollTo(0, 0); }); b.disabled = !to; return b; };
     const list = rows.map(r => clean({ ...r.data, id: r.id })).filter(Boolean).sort(byCreated);
     return [panel(el('h3', { textContent: kid.display_name }), el('div', { className: 'buttons' }, btn('학생 목록', () => { pick.student = ''; window.drawClassPage(); }), move(kids[at - 1], '이전 학생'), move(kids[at + 1], '다음 학생'))),
-      ...(list.length ? list.map(n => el('section', { className: 'panel' }, paper(n), talkBox(kid, n, said.filter(c => c.owner_id === kid.student_id && c.note_id === n.id)))) : [panel(p('이 날 쓴 노트가 없습니다.', 'quiet'))])];
+      ...(list.length ? list.map(n => el('section', { className: 'panel' }, paper(n), talkBox(kid, n, said.filter(c => c.owner_id === kid.student_id && c.note_id === n.id), stars.find(f => f.note_id === n.id)))) : [panel(p('이 날 쓴 노트가 없습니다.', 'quiet'))])];
   }
-  function talkBox(kid, n, list) {
+  function talkBox(kid, n, list, star) {
     const a = acct(), box = el('div', { className: 'talk' }, el('h4', { textContent: '코멘트' }));
     const act = async (b, work, done) => {
       b.disabled = true;
@@ -153,10 +154,31 @@
     const trim = btn('자주 쓰는 말 정리', () => {
       quick.replaceChildren(...phrases.get().map(x => btn('× ' + x, () => { phrases.set(phrases.get().filter(y => y !== x)); trim.onclick(); })), btn('정리 마치기', drawQuick, 'primary'));
     });
-    box.append(quick, t, el('div', { className: 'buttons' }, send, keep, trim));
+    box.append(quick, t, el('div', { className: 'buttons' }, send, keep, trim), starBox(kid, n, star, act));
+    return box;
+  }
+  /* ---- praised notes: a copy of a good page shown to the whole class ---- */
+  function starBox(kid, n, star, act) {
+    const a = acct(), box = el('div', { className: 'starbox' });
+    if (star) return box.append(p(`⭐ 칭찬 노트로 올라가 있습니다 (${star.display_name ? '이름 표시' : '이름 가림'}). ${star.praise ? '"' + star.praise + '"' : ''}`),
+      a.confirmBtn('칭찬 노트에서 내리기', '정말 내리기', b => act(b, () => a.ok(a.api.rpc('unfeature', { p_id: star.id })), '칭찬 노트에서 내렸습니다'))), box;
+    const open = btn('⭐ 칭찬 노트로 올리기', () => {
+      const praise = el('textarea', { maxLength: 500, placeholder: '친구들에게 보여 줄 칭찬 한마디 (예: 핵심 단서를 질문으로 잘 만들었어요)' });
+      praise.setAttribute('aria-label', '칭찬 한마디');
+      const name = el('input', { type: 'checkbox' }), ink = el('input', { type: 'checkbox' });
+      const go = btn('반 친구들에게 올리기', () => act(go, () => a.ok(a.api.rpc('feature_note', { p_class: pick.room, p_owner: kid.student_id, p_note: n.id,
+        p_praise: praise.value.trim(), p_show_name: name.checked, p_with_ink: ink.checked })), '칭찬 노트로 올렸습니다'), 'primary');
+      box.replaceChildren(el('h4', { textContent: '칭찬 노트로 올리기' }), praise,
+        el('label', { className: 'tick' }, name, `이름 표시 (${kid.display_name})`), el('label', { className: 'tick' }, ink, '그림·손글씨도 함께 보여 주기'),
+        p('올리는 순간의 내용이 복사되어 같은 반 친구들에게 보입니다. 학생이 원하면 직접 내릴 수 있습니다.', 'quiet'),
+        el('div', { className: 'buttons' }, go, btn('그만두기', () => box.replaceChildren(open))));
+      praise.focus();
+    });
+    box.append(open);
     return box;
   }
 
+  window.paperView = paper;
   $('goClass').onclick = () => { pick.student = ''; go('#class'); };
   window.addEventListener('cornell-account', () => {
     $('goClass').hidden = !(acct() && acct().role === 'teacher');

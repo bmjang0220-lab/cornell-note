@@ -26,3 +26,10 @@
 .said .buttons { align-items: center; }
 .quick button { white-space: normal; text-align: left; border-radius: 999px; overflow-wrap: anywhere; }
 @media print { #cloud, .tc button { display: none !important; } }
+
+/* Teacher: post a praised note */
+.starbox { margin-top: 12px; padding: 10px 14px; border: 1px dashed #c9a640; border-radius: 8px; background: #fffbea; }
+.starbox textarea { font: inherit; width: 100%; min-height: 64px; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: 6px 0; }
+.starbox .tick { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.starbox .tick input { width: 20px; height: 20px; accent-color: #333; }
+.starbox p { margin: 4px 0; max-width: none; }
