@@ -206,7 +206,7 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
 <link rel="stylesheet" href="guide.css?v=4">
 <link rel="stylesheet" href="note.css?v=4">
 <link rel="stylesheet" href="class.css?v=5">
-<link rel="stylesheet" href="ux.css?v=14">
+<link rel="stylesheet" href="ux.css?v=15">
 </head>
 <body>
 <div class="page cover" id="home">
@@ -215,6 +215,11 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
       <h1>코넬 노트</h1>
       <p>필기하고, 단서를 달고, 요약해서 오래 기억하세요.</p>
     </header>
+    <section id="todayBox" hidden aria-label="오늘">
+      <h2 id="hello"></h2>
+      <div id="cards"></div>
+      <div id="stamps" aria-label="이번 주 도장"></div>
+    </section>
     <section id="welcome" hidden aria-label="처음 오셨나요?">
       <div class="who">
         <h2>선생님</h2>
@@ -378,6 +383,12 @@ const SHORT = { month: 'long', day: 'numeric', weekday: 'short' };
 const shortDay = v => (v.slice(0, 4) === today().slice(0, 4) ? '' : v.slice(0, 4) + '년 ') + dayText(v, SHORT);
 // The subjects of the school timetable; a page can only be one of these.
 const SUBJECTS = ['국어', '수학', '사회', '과학', '도덕', '음악', '미술', '체육', '창체', '실과'];
+// Each subject has its own picture and colour (background, text), so pages are found without reading.
+const LOOK = { 국어: ['📖', '#E6F1FB', '#0C447C'], 수학: ['➗', '#EEEDFE', '#3C3489'], 사회: ['🌏', '#EAF3DE', '#27500A'], 과학: ['🔬', '#FAEEDA', '#633806'],
+  도덕: ['🤝', '#FBEAF0', '#72243E'], 음악: ['🎵', '#E1F5EE', '#085041'], 미술: ['🎨', '#FAECE7', '#712B13'], 체육: ['⚽', '#FCEBEB', '#791F1F'],
+  창체: ['🌱', '#F1EFE8', '#444441'], 실과: ['🔧', '#E3F1F7', '#1F4E5F'] };
+const lookOf = s => LOOK[s] || ['📝', '#FFF3C2', '#5a4a0a'];
+const paint = (node, s) => { const [, bg, fg] = lookOf(s); node.style.setProperty('--sbg', bg); node.style.setProperty('--sfg', fg); return node; };
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
 const notes = new Map();
@@ -462,7 +473,7 @@ function steps(n) {
   if (!box) return;
   box.replaceChildren(...parts(n).map(([name, on], i) => el('button', { type: 'button', className: (on ? 'on' : '') + (coachOn && stepOf(n) === i ? ' now' : ''), textContent: (on ? '✓ ' : (i + 1) + '. ') + name, onclick: () => goStep(n, i) })));
   box.setAttribute('aria-label', '노트 진행: ' + parts(n).map(([name, on]) => name + (on ? ' 완료' : ' 아직')).join(', '));
-  if (now && was === false) toast('노트를 완성했어요! 내일 복습하면 더 오래 기억나요.'); // peak-end: mark the finish
+  if (now && was === false) toast('노트 완성! 오늘 도장을 받았어요. 내일 복습하면 더 오래 기억나요.'); // peak-end: mark the finish
 }
 
 /* ---- A: the coach shows one thing to do at a time ---- */
@@ -547,7 +558,8 @@ function drawSide() {
   const tabs = days && !$('search').value.trim() ? viewNotes() : [];
   const tab = (id, textContent) => {
     const n0 = notes.get(id);
-    const b = el('button', { textContent: (n0 && complete(n0) ? '✓ ' : '') + textContent, onclick: () => { dayTab = id; drawMain(); } });
+    const b = el('button', { className: n0 ? 'subj' : '', textContent: (n0 ? lookOf(subj(n0))[0] + ' ' : '') + textContent + (n0 && complete(n0) ? ' ✓' : ''), onclick: () => { dayTab = id; drawMain(); } });
+    if (n0) paint(b, subj(n0));
     b.setAttribute('aria-pressed', String(dayTab === id));
     const n = notes.get(id);
     if (n && window.newComments && window.newComments(n)) b.append(Object.assign(el('span', { className: 'dot' }), { title: '새 코멘트' }));
@@ -597,7 +609,7 @@ function sheet(n) {
   } }, ...(n.subject && !SUBJECTS.includes(n.subject) ? [n.subject] : n.subject ? [] : ['']).concat(SUBJECTS).map(s => el('option', { value: s, textContent: s || '과목 고르기' })));
   subject.value = n.subject;
   subject.setAttribute('aria-label', '과목');
-  const s = el('article', { className: 'sheet' + (recall ? ' recall' : ''), id: 'n-' + n.id },
+  const s = paint(el('article', { className: 'sheet' + (recall ? ' recall' : ''), id: 'n-' + n.id },
     el('header', { className: 'head' },
       el('div', { className: 'top' }, subject, ...(recall ? [] : [more(
         el('label', {}, '다른 날짜로 옮기기', line(n, 'date', 'date', '', 'date')),
@@ -605,7 +617,7 @@ function sheet(n) {
       el('div', { className: 'meta' }, line(n, 'unit', 'unit', '단원명'), ...(recall ? [] : [el('div', { className: 'steps', role: 'img' })]))),
     ...(n.guideText.trim() && !recall ? [el('details', { className: 'guidenote', open: guideOpen.get(n.id) !== false, ontoggle: e => guideOpen.set(n.id, e.target.open) }, el('summary', { textContent: '선생님 안내말' }), el('p', { textContent: n.guideText }))] : []),
     el('div', { className: 'coach', role: 'status', hidden: true }),
-    el('div', { className: 'cols' }, el('div', { textContent: '핵심 단서' }), el('div', { textContent: '필기' })));
+    el('div', { className: 'cols' }, el('div', {}, '핵심 단서', el('small', { textContent: ' 질문' })), el('div', {}, '필기', el('small', { textContent: ' 선생님 설명' })))), subj(n));
   if (!recall && !isBlank(n.rows[n.rows.length - 1])) n.rows.push({ cue: '', note: '' }); // there is always an empty row to go on with
   const fill = el('div', { className: 'fill' }, el('div'), el('div'));
   function addLine(r, i) {
@@ -630,7 +642,7 @@ function sheet(n) {
   s.append(fill);
   n.rows.forEach((r, i) => { if (!recall || !isBlank(r)) addLine(r, i); });
   s.append(
-    el('section', { className: 'summary' }, el('h2', { textContent: '요약' }),
+    el('section', { className: 'summary' }, el('h2', {}, '요약', el('small', { textContent: ' 내 말로 정리' })),
       hidden(n, 's', n.summary, () => field(n, n.summary, '요약', '오늘 배운 것을 내 말로 한두 문장 적어요', v => { n.summary = v; }))));
   if (!recall) setTimeout(() => { steps(n); coach(n); }, 0);
   if (!recall && window.paintComments) { const tc = el('section', { className: 'tc', hidden: true }); tc.dataset.id = n.id; s.append(tc); window.paintComments(s); }
@@ -832,6 +844,7 @@ function drawMain() {
 
 /* ---- home and routing ---- */
 function drawHome() {
+  drawToday();
   if (window.homeComments) window.homeComments();
   const list = all(), due = nextReview(), set = (id, on, text) => { $(id).disabled = !on; $(id).querySelector('.note').textContent = text; };
   const days = new Set(list.map(n => n.date)).size, subjects = new Set(list.map(subj)).size;
@@ -881,7 +894,46 @@ function openNote(n, study) {
   go('#day/' + n.date);
   if (study) setRecall(true);
 }
-function writeToday() { $('search').value = ''; go('#day/' + today()); if (!viewNotes().length) pick(true); }
+function writeToday(open) { $('search').value = ''; go('#day/' + today()); if (open || !viewNotes().length) pick(true); }
+const weekDays = () => { // Monday to Friday of this week
+  const d = new Date(), monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+  return [0, 1, 2, 3, 4].map(i => dayOf(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i)));
+};
+function callName() { // "하늘아" from "3번 김하늘"; plain otherwise
+  const raw = String(window.myName || '').replace(/^\s*\d+\s*번?\s*/, '').trim();
+  if (!raw) return '';
+  const given = /^[가-힣]{3}$/.test(raw) ? raw.slice(1) : raw;
+  if (!/[가-힣]$/.test(given)) return given + ', ';
+  return given + ((given.charCodeAt(given.length - 1) - 0xAC00) % 28 ? '아' : '야') + ', ';
+}
+function drawToday() {
+  const a = window.Account, teacher = !!(a && a.role === 'teacher'), welcome = !$('welcome').hidden;
+  $('todayBox').hidden = teacher || welcome; // before anyone signs in, the welcome box is enough
+  $('goNew').hidden = !(teacher || welcome); // students start from the cards instead
+  if (teacher || welcome) return;
+  $('goGuide').hidden = true;
+  const day = today(), mine = all().filter(n => n.date === day).sort(byCreated), fresh = window.homeGuides ? window.homeGuides() : [];
+  $('hello').textContent = callName() + '오늘 뭐 배웠어?';
+  const card = (s, line2, onclick, extra) => paint(el('button', { className: 'scard' + (extra ? ' ' + extra : ''), onclick },
+    el('span', { className: 'pic', textContent: lookOf(s)[0] }), el('b', { textContent: subjName(s) }), el('span', { className: 'sub', textContent: line2 })), s);
+  $('cards').replaceChildren(
+    ...fresh.map(g => card(g.subject, '새 안내말이 왔어요', () => window.openGuides(), 'new')),
+    ...mine.map(n => {
+      const done = parts(n).map(([, on]) => on), talk = window.newComments && window.newComments(n);
+      const line2 = talk ? '선생님 코멘트가 있어요' : complete(n) ? '완성!' : done.map((on, i) => (on ? '✓' : '○') + ['필기', '단서', '요약'][i]).join(' ');
+      return card(subj(n), line2, () => openNote(n), (complete(n) ? 'done' : '') + (talk ? ' talk' : ''));
+    }),
+    el('button', { className: 'scard add', onclick: () => writeToday(true) }, el('span', { className: 'pic', textContent: '＋' }), el('b', { textContent: '과목 추가' }), el('span', { className: 'sub', textContent: '오늘 배운 과목 고르기' })));
+  const week = weekDays(), names = ['월', '화', '수', '목', '금'];
+  const got = week.filter(d => all().some(n => n.date === d && complete(n))).length;
+  $('stamps').replaceChildren(el('span', { className: 'label', textContent: `이번 주 도장 ${got}개` }), ...week.map((d, i) => {
+    const on = all().some(n => n.date === d && complete(n));
+    const s = el('span', { className: 'stamp' + (on ? ' on' : '') + (d === day ? ' today' : ''), textContent: on ? '참 잘했어요' : names[i] });
+    s.title = names[i] + '요일' + (on ? ': 완성한 노트가 있어요' : '');
+    return s;
+  }));
+}
+addEventListener('cornell-account', () => { if (view.type === 'home') drawHome(); });
 function pick(open) { // the ten subject buttons
   $('subjectPick').hidden = !open;
   $('addOpen').setAttribute('aria-expanded', String(open));
@@ -1059,8 +1111,8 @@ if (channel) channel.onmessage = e => { // another tab changed a note
 </script>
 <!-- raise v when one of these files changes, so browsers do not keep an old copy -->
 <script src="config.js?v=2"></script>
-<script src="guide.js?v=10"></script>
-<script src="sync.js?v=5"></script>
+<script src="guide.js?v=15"></script>
+<script src="sync.js?v=15"></script>
 <script src="class.js?v=15"></script>
 <script src="account.js?v=9"></script>
 </body>

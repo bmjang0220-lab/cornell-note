@@ -43,6 +43,7 @@
     } catch (e) { cache.set(day, { list: old ? old.list : [], at: Date.now(), failed: true }); }
     loading = '';
     paint();
+    if (view.type === 'home') drawHome();
   }
   function start(g) {
     const mine = started(g);
@@ -68,6 +69,14 @@
     toggle.setAttribute('aria-expanded', String(on));
     box.replaceChildren(toggle, ...(on ? list.map(g => card(g, btn(started(g) ? '쓰던 노트로 가기' : '초안으로 시작하기', () => start(g), 'primary start'))) : []));
   }
+  window.homeGuides = () => { // today's guides the student has not started, for the home cards
+    const a = acct();
+    if (!a || a.role !== 'student') return [];
+    const got = cache.get(today());
+    if (!got || Date.now() - got.at > 20000) setTimeout(() => fetchDay(today()), 0);
+    return got ? got.list.filter(g => !started(g)) : [];
+  };
+  window.openGuides = () => { openDay = today(); $('search').value = ''; go('#day/' + today()); };
   window.drawGuides = () => {
     paint();
     const a = acct();
@@ -209,7 +218,7 @@
   $('goGuide').onclick = () => { if (acct() && acct().role === 'teacher') return go('#guides'); openDay = today(); $('search').value = ''; go('#day/' + today()); };
   window.addEventListener('cornell-account', () => {
     const a = acct();
-    $('goGuide').hidden = !a;
+    $('goGuide').hidden = !a || a.role !== 'teacher'; // students see new guides as cards on the home page
     const teacher = !!a && a.role === 'teacher'; // the one action that matters most stands out
     $('goGuide').classList.toggle('lead', teacher); $('goNew').classList.toggle('lead', !teacher);
     if (teacher) $('goNew').before($('goGuide')); // and comes first

@@ -147,7 +147,9 @@
   /* ---- running ---- */
   async function once(a) {
     if (Date.now() - checkedAt > 300000) {
-      const mine = await a.ok(a.api.from('class_members').select('approved_at').eq('student_id', a.user.id));
+      const mine = await a.ok(a.api.from('class_members').select('approved_at, display_name').eq('student_id', a.user.id));
+      const named = mine.find(m => m.approved_at) || mine[0];
+      if (named && named.display_name !== window.myName) { window.myName = named.display_name; if (view.type === 'home') drawHome(); }
       const times = mine.filter(m => m.approved_at).map(m => Date.parse(m.approved_at));
       approvedAt = times.length ? Math.min(...times) : 0;
       checkedAt = Date.now();

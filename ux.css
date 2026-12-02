@@ -116,3 +116,37 @@
 .printlink { margin-left: auto; color: var(--soft); font-size: 15px; padding: 8px 4px; }
 .links a { color: var(--soft); font-size: 14px; }
 @media print { .practice, .printlink { display: none !important; } }
+
+/* Friendlier home: a greeting, today's subjects as cards, and this week's stamps */
+#todayBox { padding: 22px 30px 20px; border-bottom: 2px solid var(--line); }
+#todayBox[hidden] { display: none; }
+#hello { margin: 0 0 14px; font: 400 clamp(24px, 4vw, 30px)/1.3 var(--display); }
+#cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.scard { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 112px; padding: 14px 16px; border: 2px solid transparent; border-radius: 18px; background: var(--sbg, #fff3c2); color: var(--sfg, var(--ink)); text-align: left; white-space: normal; cursor: pointer; }
+.scard:hover { background: var(--sbg, #fff3c2); border-color: var(--sfg); }
+.scard .pic { font-size: 30px; line-height: 1.1; }
+.scard b { font: 400 22px/1.3 var(--display); }
+.scard .sub { font-size: 14px; opacity: .9; }
+.scard.done { border-color: var(--sfg); }
+.scard.new, .scard.talk { border-color: var(--rule); }
+.scard.new .sub, .scard.talk .sub { color: var(--rule); font-weight: 700; }
+.scard.add { background: var(--paper); border: 2px dashed var(--soft); color: var(--soft); }
+.scard.add:hover { background: var(--hover); border-color: var(--soft); }
+#stamps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+#stamps .label { font-size: 15px; color: var(--soft); margin-right: 4px; }
+.stamp { width: 52px; height: 52px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; text-align: center; font-size: 15px; color: var(--soft); border: 2px dashed var(--line); background: var(--paper); line-height: 1.1; }
+.stamp.today { border-color: var(--soft); }
+.stamp.on { border: 3px double var(--rule); color: var(--rule); background: #fff0ea; font: 400 12px/1.15 var(--display); transform: rotate(-8deg); padding: 4px; }
+@media (max-width: 760px) { #todayBox { padding: 18px 12px; } #cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stamp { width: 46px; height: 46px; } }
+
+/* Softer pages: rounded, with the subject's own colour instead of red ruled lines */
+#sheets .sheet { border-radius: 18px; overflow: hidden; border: 2px solid var(--sbg, var(--line)); }
+#sheets .sheet .head { background: var(--sbg, var(--paper)); border-bottom: 0; }
+#sheets .sheet .head select.subject { color: var(--sfg, var(--ink)); }
+#sheets .sheet .cols > :first-child, #sheets .sheet .cue, #sheets .sheet .fill > :first-child { border-right: 2px solid var(--sbg, var(--line)); }
+#sheets .sheet .summary { border-top: 2px solid var(--sbg, var(--line)); }
+#sheets .sheet .row { border-bottom: 1px dashed var(--line); }
+.cols small, .summary h2 small { color: var(--soft); font-size: 12px; opacity: .85; }
+#chips button.subj { background: var(--sbg); color: var(--sfg); border-color: var(--sbg); }
+#chips button.subj[aria-pressed="true"] { border: 2px solid var(--sfg); box-shadow: 0 2px 0 var(--sfg); }
+@media print { #todayBox { display: none !important; } #sheets .sheet { border-radius: 0; } }
