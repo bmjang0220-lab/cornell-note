@@ -33,3 +33,55 @@
 .starbox .tick { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
 .starbox .tick input { width: 20px; height: 20px; accent-color: #333; }
 .starbox p { margin: 4px 0; max-width: none; }
+
+/* Teacher view: a slim strip on top, the class on the left, one student's pages on the right */
+.classtop { padding: 12px 20px; }
+.classtop .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.classtop .filters select, .classtop .filters input { font: inherit; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 6px 10px; min-height: 40px; }
+.classtop .refresh { min-width: 44px; font-size: 18px; }
+.classtop .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: #f1f1ef; color: #4a4a48; }
+.chip.on { background: #eef4e6; color: #2c6b2f; }
+.classtop .small { padding: 3px 12px; font-size: 13px; min-height: 0; }
+.split { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); border-top: 1px solid var(--line); min-height: 60vh; }
+.kidlist { list-style: none; margin: 0; padding: 8px; border-right: 1px solid var(--line); background: #fafaf8; }
+.kidrow { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px; padding: 9px 10px; border: 0; border-radius: 8px; background: none; text-align: left; white-space: normal; }
+.kidrow:hover { background: #f0f0ee; }
+.kidrow[aria-current="true"] { background: #fff; box-shadow: inset 3px 0 #333; }
+.kname { min-width: 0; display: flex; flex-direction: column; }
+.kname b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kname small { font-size: 12px; color: #8a8a87; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dots { display: inline-flex; gap: 3px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: #dcdcd9; }
+.dots i.on { background: #2c6b2f; }
+.icons { font-size: 13px; display: inline-flex; gap: 2px; }
+.state { font-size: 12px; padding: 2px 8px; border-radius: 999px; }
+.state.none { background: #f6e3e1; color: #8a2f27; }
+.state.doing { background: #f1f1ef; color: #4a4a48; }
+.state.done { background: #eef4e6; color: #2c6b2f; }
+.detail { padding: 14px 20px 30px; min-width: 0; }
+.pickhint { color: #8a8a87; text-align: center; margin: 60px 0; }
+.personbar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.personbar b { font-size: 18px; margin-right: auto; }
+.personbar .back { display: none; }
+.notebox { margin-bottom: 22px; }
+.notebox .said { margin: 8px 0 0; }
+.saidmeta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; color: #6b6b69; }
+button.link { border: 0; background: none; padding: 2px 4px; text-decoration: underline; color: #4a4a48; font-size: 13px; min-height: 0; }
+.notebox .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.notebox .actions button.on { border-color: #c9a640; background: #fffbea; }
+.notebox .actions button[aria-expanded="true"] { background: #333; color: #fff; border-color: #333; }
+.composerbox { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.composerbox textarea { font: inherit; width: 100%; min-height: 80px; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; resize: vertical; }
+.phrases summary { cursor: pointer; font-size: 14px; color: #6b6b69; padding: 6px 0; }
+.composerbox .buttons { display: flex; justify-content: flex-end; margin-top: 6px; }
+.notebox .starbox { margin-top: 8px; }
+@media (max-width: 899px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .kidlist { border-right: 0; }
+  .split.picked .kidlist { display: none; }
+  .split:not(.picked) .detail { display: none; }
+  .personbar .back { display: inline-flex; }
+  .detail { padding: 12px; }
+}
+@media (pointer: coarse) { .kidrow { padding: 12px 10px; } button.link { padding: 8px 4px; } }
