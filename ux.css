@@ -25,3 +25,6 @@
 
 @media (max-width: 760px) { .grouphead { padding: 12px 12px 2px; } .steps { margin-left: 0; } }
 @media print { .steps { display: none; } }
+
+/* Policy link next to the first-lesson link */
+.policy { margin-left: 16px; font-size: 14px; color: var(--soft); }

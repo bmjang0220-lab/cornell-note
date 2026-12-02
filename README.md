@@ -2,6 +2,9 @@
 
 갤럭시탭과 PC에서 쓰는 코넬식 노트 웹앱입니다. 설치나 빌드 없이 정적 파일만으로 동작합니다.
 
+- 학생과 교사가 쓰는 주소: <https://cornell-note.bmjang0220.workers.dev/> (Cloudflare)
+- 예비 주소: GitHub Pages. 브라우저 저장소가 주소마다 따로이므로 학생에게는 Cloudflare 주소만 안내합니다.
+
 | 파일 | 역할 |
 |---|---|
 | `index.html` | 노트 앱 |
