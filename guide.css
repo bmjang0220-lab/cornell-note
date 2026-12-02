@@ -15,7 +15,7 @@
 .guidenote p { margin: 4px 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .editor label.f { display: flex; flex-direction: column; gap: 2px; font-size: 15px; color: var(--soft); }
-.editor input, .editor select, .editor textarea { font: inherit; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; background: #fffdf2; padding: 6px 10px; width: 100%; min-height: 40px; }
+.editor input, .editor select, .editor textarea { font: inherit; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; background: #ffffff; padding: 6px 10px; width: 100%; min-height: 40px; }
 .editor textarea { resize: vertical; min-height: 96px; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px; }
 .levels { border: 0; margin: 0 0 14px; padding: 0; }

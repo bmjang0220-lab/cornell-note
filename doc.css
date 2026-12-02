@@ -2,7 +2,7 @@
 @font-face { font-family: "Note Body"; font-weight: 100 500; size-adjust: 120%; font-display: swap; src: local("GangwonEduAll Light"), url("fonts/GangwonEduAll-Light.ttf") format("truetype"); }
 @font-face { font-family: "Note Body"; font-weight: 600 900; size-adjust: 120%; font-display: swap; src: local("GangwonEduAll Bold"), url("fonts/GangwonEduAll-Bold.ttf") format("truetype"); }
 @font-face { font-family: "Note Title"; font-display: swap; src: local("BM JUA"), url("fonts/BMJUA.ttf") format("truetype"); }
-:root { --desk: #fbdc6a; --paper: #fffae0; --ink: #2b2410; --soft: #665412; --line: #e8d283; --rule: #b8433a; color-scheme: light; }
+:root { --desk: #ececea; --paper: #ffffff; --ink: #2b2b2b; --soft: #6b6b69; --line: #dcdcd9; --rule: #b8433a; color-scheme: light; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--desk); color: var(--ink); font: 600 16px/1.75 "Note Body", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
 .doc { max-width: 860px; margin: 24px auto 60px; padding: 28px clamp(16px, 4vw, 48px) 40px; background: var(--paper); border: 1px solid var(--line); }
@@ -13,12 +13,12 @@ p, li { max-width: 70ch; }
 a { color: #6a2a1f; }
 .lead { font-size: 17px; }
 .meta, .back, .small { color: var(--soft); font-size: 14px; }
-.todo { background: #ffe58a; border-bottom: 2px dashed var(--rule); padding: 0 4px; font-weight: 700; }
-.toc { background: #fff6cc; border: 1px solid var(--line); border-radius: 8px; padding: 8px 16px; }
+.todo { background: #fbe7a1; border-bottom: 2px dashed var(--rule); padding: 0 4px; font-weight: 700; }
+.toc { background: #f4f4f2; border: 1px solid var(--line); border-radius: 8px; padding: 8px 16px; }
 .toc ol { margin: 0; padding-left: 22px; columns: 2 220px; }
 table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 15px; }
 th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
-th { background: #fff3c2; width: 9em; }
+th { background: #f4f4f2; width: 9em; }
 thead th { width: auto; }
 .check { font-size: 17px; border: 1px solid var(--line); padding: 10px 14px; background: #fff; }
 .sign td { height: 46px; }

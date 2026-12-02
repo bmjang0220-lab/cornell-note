@@ -18,10 +18,10 @@
 .more > summary { list-style: none; cursor: pointer; border: 1px solid var(--line); background: var(--paper); border-radius: 6px; padding: 6px 12px; font-size: 14px; white-space: nowrap; user-select: none; }
 .more > summary::-webkit-details-marker { display: none; }
 .more > summary:hover, .more[open] > summary { background: var(--hover); }
-.pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 3; min-width: 190px; padding: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgb(43 36 16 / .22); display: flex; flex-direction: column; gap: 8px; }
+.pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 3; min-width: 190px; padding: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgb(30 30 30 / .22); display: flex; flex-direction: column; gap: 8px; }
 .pop button { width: 100%; text-align: left; }
 .pop label { font-size: 14px; color: var(--soft); }
-.head .pop input { border: 1px solid var(--line); background: #fffdf2; width: 100%; min-height: 40px; color: var(--ink); }
+.head .pop input { border: 1px solid var(--line); background: #ffffff; width: 100%; min-height: 40px; color: var(--ink); }
 .pentools .pop { right: auto; left: 0; }
 .head .pop .remove { color: var(--rule); border-color: var(--line); }
 

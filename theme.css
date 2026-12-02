@@ -1,0 +1,67 @@
+/* Quiet grey look after a simple printed Cornell template: a light grey page holding plain white boxes */
+:root { --frame: #cfcfcc; --box: #ffffff; --label: #8a8a87; }
+body { background: var(--desk); }
+
+/* Pages and cards sit as white paper on the grey desk */
+.cover .sheet, .page > .sheet, .app .sheet { box-shadow: 0 1px 2px rgb(0 0 0 / .06); }
+.cover .head, .page > .sheet > .head { border-bottom: 1px solid var(--line); }
+.group, #todayBox, #welcome { border-bottom: 1px solid var(--line); }
+#welcome { background: #f6f6f4; }
+.menu.lead { background: #333; }
+.menu.lead .cue, .menu.lead .note { color: #fff; }
+.cover .row.menu .cue { border-right: 1px solid var(--line); }
+.cover .summary { border-top: 1px solid var(--line); }
+
+/* The writing sheet: boxes with a small grey label in the corner, like the reference */
+#sheets .sheet { background: #f6f6f4; border: 1px solid var(--frame); border-radius: 6px; padding: 12px; overflow: visible; --cue: 30%; }
+#sheets .sheet .head { background: none; padding: 0; border: 0; display: grid; gap: 6px; margin-bottom: 8px; }
+#sheets .sheet .head > div { background: var(--box); border: 1px solid var(--frame); border-radius: 3px; padding: 6px 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 44px; }
+#sheets .lbl, .cols > div, .summary h2 { font: 700 12px/1.2 var(--sans); letter-spacing: .08em; color: var(--label); text-transform: uppercase; }
+#sheets .lbl { min-width: 2.6em; }
+.dateline .when { font-size: 15px; letter-spacing: .04em; }
+.dow { display: inline-flex; gap: 10px; margin-left: auto; font-size: 13px; color: #b5b5b2; }
+.dow .on { color: var(--ink); font-weight: 700; border-bottom: 2px solid var(--ink); }
+#sheets .sheet .head select.subject { color: var(--ink); font-size: 26px; max-width: 220px; }
+#sheets .sheet .head .unit { font-size: 17px; }
+#sheets .sheet .head .meta .steps { margin-left: auto; }
+
+/* Cue and note columns as two tall white boxes with a gap between them */
+#sheets .sheet .cols, #sheets .sheet .row, #sheets .sheet .fill { column-gap: 8px; border: 0; }
+#sheets .sheet .cols > div { background: var(--box); border: 1px solid var(--frame); border-bottom: 0; border-radius: 3px 3px 0 0; padding: 8px 12px 2px; }
+#sheets .sheet .cols small { display: none; }
+#sheets .sheet .row .cue, #sheets .sheet .row .note, #sheets .sheet .fill > div { background: var(--box); border: 1px solid var(--frame); border-top: 0; border-bottom: 0; }
+#sheets .sheet .row .cue, #sheets .sheet .cols > :first-child, #sheets .sheet .fill > :first-child { border-right: 1px solid var(--frame); }
+#sheets .sheet .fill > div { border-bottom: 1px solid var(--frame); border-radius: 0 0 3px 3px; min-height: 140px; }
+#sheets .sheet .row { border-bottom: 0; }
+#sheets .sheet .row .cue textarea { color: #4a4a48; }
+#sheets .sheet .del { right: 6px; }
+
+/* Summary: its own box underneath */
+#sheets .sheet .summary { background: var(--box); border: 1px solid var(--frame); border-radius: 3px; margin-top: 8px; min-height: 120px; padding: 8px 14px 14px; }
+#sheets .sheet .summary h2 small { display: none; }
+
+/* Pen, comments, coach and the teacher's note: plain boxes too */
+#sheets .sheet .pen, #sheets .sheet .tc { background: var(--box); border: 1px solid var(--frame); border-radius: 3px; margin-top: 8px; }
+#sheets .sheet .tc { background: #f1f1ef; }
+#sheets .sheet .guidenote { background: #f1f1ef; border: 1px solid var(--frame); border-radius: 3px; margin-bottom: 8px; top: 62px; }
+#sheets .sheet .coach { border: 1px solid #b9cfa8; border-radius: 3px; margin-bottom: 8px; background: #eef4e6; }
+.sheet.at-0 .row .note, .sheet.at-1 .row .cue, .sheet.at-2 .summary { background: #fbfdf8 !important; }
+
+/* Paper for the note column: blank, lined or squared */
+.paper-1 #sheets .sheet .row .note, .paper-1 #sheets .sheet .fill > :last-child { background-image: repeating-linear-gradient(to bottom, transparent 0 31px, #e6e6e3 31px 32px); }
+.paper-2 #sheets .sheet .row .note, .paper-2 #sheets .sheet .fill > :last-child { background-image: linear-gradient(#ededea 1px, transparent 1px), linear-gradient(90deg, #ededea 1px, transparent 1px); background-size: 20px 20px; }
+
+/* Tabs and cards keep a soft subject colour; everything else stays grey */
+#chips button.subj[aria-pressed="true"] { box-shadow: none; border-width: 2px; }
+.scard { border-radius: 10px; }
+.stamp.on { background: #fbefec; }
+.coach b { color: #3d6b2a; }
+
+@media (max-width: 760px) {
+  #sheets .sheet { padding: 8px; }
+  .dow { gap: 6px; margin-left: 0; width: 100%; }
+}
+@media print {
+  body { background: #fff; }
+  #sheets .sheet { background: #fff; border: 0; padding: 0; }
+}

@@ -10,8 +10,8 @@
 @font-face { font-family: "Note Body"; font-weight: 100 500; size-adjust: 120%; src: local("GangwonEduAll Light"), local("GangwonEduAllLight"), local("GangwonEduAll-Light"), local("강원교육모두 Light"), url("fonts/GangwonEduAll-Light.ttf") format("truetype"); font-display: swap; }
 @font-face { font-family: "Note Body"; font-weight: 600 900; size-adjust: 120%; src: local("GangwonEduAll Bold"), local("GangwonEduAllBold"), local("GangwonEduAll-Bold"), local("강원교육모두 Bold"), url("fonts/GangwonEduAll-Bold.ttf") format("truetype"); font-display: swap; }
 :root {
-  --desk: #fbdc6a; --paper: #fffae0; --ink: #2b2410; --soft: #665412; --line: #e8d283;
-  --rule: #b8433a; --accent: #3a2e08; --accent-ink: #fff1b0; --hover: #ffedA8; --veil: #fbe9a6;
+  --desk: #ececea; --paper: #ffffff; --ink: #2b2b2b; --soft: #6b6b69; --line: #dcdcd9;
+  --rule: #b5483f; --accent: #333333; --accent-ink: #ffffff; --hover: #f2f2f0; --veil: #f1f1ef;
   --display: "Note Title", "BM JUA", "배달의민족 주아", "BM JUA_TTF", "Malgun Gothic", sans-serif;
   --sans: "Note Body", "GangwonEduAll Light", "강원교육모두 Light", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
   color-scheme: light;
@@ -133,8 +133,8 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
 @media (max-width: 1000px) {
   .app { grid-template-columns: minmax(0, 1fr); }
   aside { position: fixed; inset: 0 auto 0 0; width: min(320px, 85vw); z-index: 5; background: var(--desk); visibility: hidden; transform: translateX(-100%); transition: transform .18s, visibility .18s; }
-  .drawer aside { visibility: visible; transform: none; box-shadow: 0 0 30px rgb(43 36 16 / .35); }
-  .drawer #scrim { display: block; position: fixed; inset: 0; z-index: 4; background: rgb(43 36 16 / .35); }
+  .drawer aside { visibility: visible; transform: none; box-shadow: 0 0 30px rgb(30 30 30 / .35); }
+  .drawer #scrim { display: block; position: fixed; inset: 0; z-index: 4; background: rgb(30 30 30 / .35); }
   #listBtn { display: block; }
 }
 /* Fingers need bigger targets than a mouse; 16px fields stop iPad from zooming in. */
@@ -180,11 +180,11 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
 /* Handwriting area */
 .pen { border-top: 1px solid var(--line); padding: 12px 26px 22px 30px; }
 .pen h2 { margin: 0; font-size: 13px; font-weight: 400; color: var(--soft); }
-.ink { display: block; width: 100%; background: #fffdf2; border: 1px solid var(--line); border-radius: 6px; cursor: crosshair; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.ink { display: block; width: 100%; background: #ffffff; border: 1px solid var(--line); border-radius: 6px; cursor: crosshair; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .pentools { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .pennote { margin: 4px 0; color: var(--soft); font-size: 15px; word-break: keep-all; }
 .pennote:empty { display: none; }
-.inktext { border: 1px solid var(--line); border-radius: 6px; padding: 8px; background: #fffdf2; min-height: 64px; }
+.inktext { border: 1px solid var(--line); border-radius: 6px; padding: 8px; background: #ffffff; min-height: 64px; }
 @media (max-width: 760px) { .pen { padding: 10px; } }
 @media print { .pentools, .pennote { display: none !important; } .pen { break-inside: avoid; } .sheet:has(.ink) .inktext { border: 0; } }
 
@@ -202,11 +202,12 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
 }
 @media print { .help { display: none; } .inktext, .cue .grow, .note .grow, .summary .grow { min-height: 0; } }
 </style>
-<link rel="stylesheet" href="account.css?v=8">
-<link rel="stylesheet" href="guide.css?v=4">
-<link rel="stylesheet" href="note.css?v=4">
-<link rel="stylesheet" href="class.css?v=5">
-<link rel="stylesheet" href="ux.css?v=15">
+<link rel="stylesheet" href="account.css?v=16">
+<link rel="stylesheet" href="guide.css?v=16">
+<link rel="stylesheet" href="note.css?v=16">
+<link rel="stylesheet" href="class.css?v=16">
+<link rel="stylesheet" href="ux.css?v=16">
+<link rel="stylesheet" href="theme.css?v=1">
 </head>
 <body>
 <div class="page cover" id="home">
@@ -347,6 +348,7 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
         <button id="smaller">글씨 작게</button>
         <button id="bold">굵은 글씨</button>
         <button id="coachBtn">단계 안내</button>
+        <button id="paperBtn">필기 칸: 빈칸</button>
         <button id="print">인쇄 / PDF</button>
       </div></details>
     </div>
@@ -387,7 +389,7 @@ const SUBJECTS = ['국어', '수학', '사회', '과학', '도덕', '음악', '�
 const LOOK = { 국어: ['📖', '#E6F1FB', '#0C447C'], 수학: ['➗', '#EEEDFE', '#3C3489'], 사회: ['🌏', '#EAF3DE', '#27500A'], 과학: ['🔬', '#FAEEDA', '#633806'],
   도덕: ['🤝', '#FBEAF0', '#72243E'], 음악: ['🎵', '#E1F5EE', '#085041'], 미술: ['🎨', '#FAECE7', '#712B13'], 체육: ['⚽', '#FCEBEB', '#791F1F'],
   창체: ['🌱', '#F1EFE8', '#444441'], 실과: ['🔧', '#E3F1F7', '#1F4E5F'] };
-const lookOf = s => LOOK[s] || ['📝', '#FFF3C2', '#5a4a0a'];
+const lookOf = s => LOOK[s] || ['📝', '#f4f4f2', '#5a4a0a'];
 const paint = (node, s) => { const [, bg, fg] = lookOf(s); node.style.setProperty('--sbg', bg); node.style.setProperty('--sfg', fg); return node; };
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
@@ -611,10 +613,12 @@ function sheet(n) {
   subject.setAttribute('aria-label', '과목');
   const s = paint(el('article', { className: 'sheet' + (recall ? ' recall' : ''), id: 'n-' + n.id },
     el('header', { className: 'head' },
-      el('div', { className: 'top' }, subject, ...(recall ? [] : [more(
+      el('div', { className: 'dateline' }, el('span', { className: 'lbl', textContent: '날짜' }), el('span', { className: 'when', textContent: n.date.replace(/-/g, '. ') }),
+        el('span', { className: 'dow' }, ...['월', '화', '수', '목', '금', '토', '일'].map((d, i) => el('span', { className: (new Date(n.date + 'T00:00').getDay() + 6) % 7 === i ? 'on' : '', textContent: d })))),
+      el('div', { className: 'top' }, el('span', { className: 'lbl', textContent: '과목' }), subject, ...(recall ? [] : [more(
         el('label', {}, '다른 날짜로 옮기기', line(n, 'date', 'date', '', 'date')),
         el('button', { className: 'remove', textContent: '노트 삭제', onclick: () => removeNote(n) }))])),
-      el('div', { className: 'meta' }, line(n, 'unit', 'unit', '단원명'), ...(recall ? [] : [el('div', { className: 'steps', role: 'img' })]))),
+      el('div', { className: 'meta' }, el('span', { className: 'lbl', textContent: '단원' }), line(n, 'unit', 'unit', '단원명'), ...(recall ? [] : [el('div', { className: 'steps', role: 'img' })]))),
     ...(n.guideText.trim() && !recall ? [el('details', { className: 'guidenote', open: guideOpen.get(n.id) !== false, ontoggle: e => guideOpen.set(n.id, e.target.open) }, el('summary', { textContent: '선생님 안내말' }), el('p', { textContent: n.guideText }))] : []),
     el('div', { className: 'coach', role: 'status', hidden: true }),
     el('div', { className: 'cols' }, el('div', {}, '핵심 단서', el('small', { textContent: ' 질문' })), el('div', {}, '필기', el('small', { textContent: ' 선생님 설명' })))), subj(n));
@@ -670,7 +674,7 @@ function pad(n) {
   let stroke = null, pointer = null, erasing = false, lastType = '', before = null, scale = 1;
 
   function trace(s) {
-    g.lineCap = g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = '#2b2410';
+    g.lineCap = g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = '#2b2b2b';
     if (s.length === 3) { g.beginPath(); g.arc(s[0], s[1], 2.2, 0, 7); g.fill(); }
     for (let i = 3; i < s.length; i += 3) {
       g.lineWidth = 1.6 + s[i + 2] * .3;
@@ -1001,18 +1005,22 @@ $('subjectPick').append(...SUBJECTS.map(s => el('button', { textContent: s, oncl
 $('search').oninput = drawMain;
 $('print').onclick = () => window.print();
 addEventListener('pointerdown', e => { for (const d of document.querySelectorAll('details.more[open]')) if (!d.contains(e.target)) d.open = false; });
-const look = { size: 1, bold: true };
-try { const v = JSON.parse(localStorage.getItem('cornell:look')); if (v) { look.size = [0, 1, 2, 3].includes(v.size) ? v.size : 1; look.bold = v.bold !== false; } } catch (e) {}
+const look = { size: 1, bold: true, paper: 0 };
+const PAPERS = ['빈칸', '줄', '모눈'];
+try { const v = JSON.parse(localStorage.getItem('cornell:look')); if (v) { look.size = [0, 1, 2, 3].includes(v.size) ? v.size : 1; look.bold = v.bold !== false; look.paper = [0, 1, 2].includes(v.paper) ? v.paper : 0; } } catch (e) {}
 function setLook() {
   document.documentElement.style.setProperty('--fs', [16, 18, 21, 25][look.size] + 'px');
   document.documentElement.style.setProperty('--fw', look.bold ? 700 : 400);
   $('smaller').disabled = look.size === 0; $('bigger').disabled = look.size === 3;
   $('bold').setAttribute('aria-pressed', String(look.bold));
+  document.body.classList.remove('paper-1', 'paper-2'); if (look.paper) document.body.classList.add('paper-' + look.paper);
+  $('paperBtn').textContent = '필기 칸: ' + PAPERS[look.paper];
   try { localStorage.setItem('cornell:look', JSON.stringify(look)); } catch (e) {}
 }
 $('bigger').onclick = () => { look.size++; setLook(); };
 $('smaller').onclick = () => { look.size--; setLook(); };
 $('bold').onclick = () => { look.bold = !look.bold; setLook(); };
+$('paperBtn').onclick = () => { look.paper = (look.paper + 1) % 3; setLook(); };
 $('coachBtn').onclick = () => setCoach(!coachOn);
 $('coachBtn').setAttribute('aria-pressed', String(coachOn));
 /* ---- C: practise on an example page; the cues are given, the rest is the student's ---- */

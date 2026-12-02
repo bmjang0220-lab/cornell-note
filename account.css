@@ -7,7 +7,7 @@
 .panel p { margin: 4px 0 10px; max-width: 62ch; }
 .panel .quiet { color: var(--soft); font-size: 15px; }
 .panel form { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
-.panel input { border: 1px solid var(--line); border-radius: 6px; background: #fffdf2; padding: 6px 10px; width: min(260px, 100%); min-height: 40px; }
+.panel input { border: 1px solid var(--line); border-radius: 6px; background: #ffffff; padding: 6px 10px; width: min(260px, 100%); min-height: 40px; }
 .people { list-style: none; margin: 0; padding: 0; max-width: 640px; }
 .people li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .people li > span { flex: 1 1 140px; overflow-wrap: anywhere; }
