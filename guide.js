@@ -148,7 +148,7 @@
     };
     const room = el('select', {}, ...rooms.map(r => el('option', { value: r.id, textContent: r.name })));
     const top = el('div', { className: 'fields' }, bind(room, 'class_id', '반', { disabled: !!saved }), bind(el('input', { type: 'date' }), 'day', '날짜'),
-      bind(el('input'), 'subject', '과목', { maxLength: 30 }), bind(el('input'), 'unit', '단원명', { maxLength: 60 }));
+      bind(el('select', {}, ...(g.subject && !SUBJECTS.includes(g.subject) ? [g.subject] : g.subject ? [] : ['']).concat(SUBJECTS).map(s => el('option', { value: s, textContent: s || '과목 고르기' }))), 'subject', '과목'), bind(el('input'), 'unit', '단원명', { maxLength: 60 }));
     const levels = el('fieldset', { className: 'levels' }, el('legend', { textContent: '도움 단계' }), ...Object.entries(LEVELS).map(([id, [name, text]]) => {
       const radio = el('input', { type: 'radio', name: 'level', value: id, checked: g.level === id, onchange: () => { g.level = id; keep(); draw(); } });
       return el('label', {}, radio, el('span', {}, el('b', { textContent: name + ': ' }), text));

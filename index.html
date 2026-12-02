@@ -112,12 +112,13 @@ aside h1 button { font: inherit; border: 0; background: none; padding: 2px 4px; 
 .sample h2.name { margin: 0; font-size: 34px; line-height: 1.4; }
 .sample p { margin: 0; padding: 3px 4px; }
 .sample ul { margin: 0; padding: 3px 4px 3px 22px; }
-.steps { max-width: 1000px; margin: 32px auto 0; }
-.steps h2 { font-size: 20px; margin: 0 0 8px; }
-.steps ol { margin: 0; padding-left: 24px; max-width: 65ch; }
-.steps li { margin-bottom: 6px; }
+.howto { max-width: 1000px; margin: 32px auto 0; }
+.howto h2 { font-size: 20px; margin: 0 0 8px; }
+.howto ol { margin: 0; padding-left: 24px; max-width: 65ch; }
+.howto li { margin-bottom: 6px; }
+.sample .sheet + .sheet { margin-top: 24px; }
 
-.cover h1, .viewhead h1, .dayhead, .head .subject, .sample h2.name, .steps h2, .menu .cue { font-family: var(--display); font-weight: 400; font-synthesis: none; letter-spacing: 0; }
+.cover h1, .viewhead h1, .dayhead, .head .subject, .sample h2.name, .howto h2, .menu .cue { font-family: var(--display); font-weight: 400; font-synthesis: none; letter-spacing: 0; }
 
 #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 8px; display: flex; gap: 14px; align-items: center; max-width: calc(100vw - 32px); }
 #toast button { background: none; border: 0; color: inherit; text-decoration: underline; padding: 0; }
@@ -205,7 +206,7 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
 <link rel="stylesheet" href="guide.css?v=4">
 <link rel="stylesheet" href="note.css?v=4">
 <link rel="stylesheet" href="class.css?v=5">
-<link rel="stylesheet" href="ux.css?v=9">
+<link rel="stylesheet" href="ux.css?v=11">
 </head>
 <body>
 <div class="page cover" id="home">
@@ -254,24 +255,35 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
   </div>
   <main class="sheet" style="padding:0">
     <header class="head">
-      <h2 class="name">심리학</h2>
-      <div class="meta"><span>단원: 기억과 망각</span><span>예시 노트</span></div>
+      <h2 class="name">국어</h2>
+      <div class="meta"><span>6학년, 비유하는 표현</span><span>예시 노트</span></div>
     </header>
     <div class="cols"><div>핵심 단서</div><div>필기</div></div>
-    <div class="row"><div class="cue"><p>기억의 세 단계는?</p></div><div class="note"><ul><li>부호화: 정보를 받아들여 바꿈</li><li>저장: 정보를 유지함</li><li>인출: 필요할 때 꺼냄</li></ul></div></div>
-    <div class="row"><div class="cue"><p>망각 곡선이란?</p></div><div class="note"><p>에빙하우스가 자신을 대상으로 실험함. 학습 직후에 가장 빨리 잊고, 시간이 갈수록 잊는 속도가 느려짐.</p></div></div>
-    <div class="row"><div class="cue"><p>인출 연습이 왜 효과적일까?</p></div><div class="note"><p>다시 읽기보다 스스로 떠올리는 편이 오래 남음. 떠올리는 과정이 기억을 강화함.</p></div></div>
-    <div class="row"><div class="cue"><p>분산 학습</p></div><div class="note"><p>같은 시간을 공부해도 한 번에 몰아서 하기보다 간격을 두고 나누는 것이 장기 기억에 유리함.</p></div></div>
-    <section class="summary"><h2>요약</h2><p>기억은 부호화, 저장, 인출을 거친다. 학습 직후 빠르게 잊으므로, 간격을 두고 스스로 떠올리는 복습이 효과적이다.</p></section>
+    <div class="row"><div class="cue"><p>비유하는 표현이란?</p></div><div class="note"><p>표현하려는 대상을 다른 대상에 빗대어 나타내는 것. 더 생생하고 재미있게 느껴짐.</p></div></div>
+    <div class="row"><div class="cue"><p>직유법은?</p></div><div class="note"><p>'~처럼', '~같이', '~듯이'를 써서 직접 빗댐.<br>예) 쟁반같이 둥근 달</p></div></div>
+    <div class="row"><div class="cue"><p>은유법은?</p></div><div class="note"><p>빗대는 말 없이 'A는 B이다'로 나타냄.<br>예) 내 마음은 호수요</p></div></div>
+    <div class="row"><div class="cue"><p>왜 쓸까?</p></div><div class="note"><p>대상의 특징을 쉽게 떠올리게 하고, 느낌을 더 잘 전할 수 있어서.</p></div></div>
+    <section class="summary"><h2>요약</h2><p>비유하는 표현은 대상을 다른 것에 빗대어 나타낸다. 직유법은 '처럼, 같이'를 쓰고, 은유법은 'A는 B이다'처럼 나타낸다.</p></section>
   </main>
-  <section class="steps">
-    <h2>쓰는 순서</h2>
+  <main class="sheet" style="padding:0">
+    <header class="head">
+      <h2 class="name">사회</h2>
+      <div class="meta"><span>6학년, 민주 선거의 원칙</span><span>예시 노트</span></div>
+    </header>
+    <div class="cols"><div>핵심 단서</div><div>필기</div></div>
+    <div class="row"><div class="cue"><p>선거는 왜 할까?</p></div><div class="note"><p>국민을 대신해 일할 대표를 뽑기 위해. 국민이 주인임(국민 주권)을 실천하는 방법.</p></div></div>
+    <div class="row"><div class="cue"><p>민주 선거의 4원칙</p></div><div class="note"><ul><li>보통 선거: 일정한 나이가 되면 누구나 투표</li><li>평등 선거: 한 사람이 한 표, 모든 표의 가치가 같음</li><li>직접 선거: 내가 직접 투표</li><li>비밀 선거: 누구를 뽑았는지 알 수 없게 투표</li></ul></div></div>
+    <div class="row"><div class="cue"><p>우리 생활 속 선거는?</p></div><div class="note"><p>학급 회장 선거, 전교 어린이회 선거도 같은 원칙을 지켜야 함.</p></div></div>
+    <section class="summary"><h2>요약</h2><p>선거는 대표를 뽑아 국민 주권을 실천하는 방법이다. 민주 선거는 보통, 평등, 직접, 비밀 선거의 원칙을 지킨다.</p></section>
+  </main>
+  <section class="howto">
+    <h2>이렇게 써요</h2>
     <ol>
-      <li><b>필기:</b> 수업 중에는 오른쪽에 핵심 내용을 짧게 적습니다.</li>
-      <li><b>단서:</b> 수업 직후 왼쪽에 질문이나 키워드를 적습니다.</li>
-      <li><b>암송:</b> 필기를 가리고 단서만 보며 내용을 떠올립니다. 복습 모드를 쓰면 됩니다.</li>
-      <li><b>성찰:</b> 이미 아는 것과 어떻게 이어지는지 생각하고, 아래에 자기 말로 요약합니다.</li>
-      <li><b>복습:</b> 날짜를 두고 짧게 반복합니다.</li>
+      <li><b>필기:</b> 수업 시간에 오른쪽 칸에 중요한 내용을 짧게 적어요. 문장을 다 쓰지 않아도 돼요.</li>
+      <li><b>핵심 단서:</b> 수업이 끝나면 왼쪽 칸에 질문이나 중요한 낱말을 적어요. "~은 무엇일까?"처럼 물어보면 좋아요.</li>
+      <li><b>요약:</b> 아래 칸에 오늘 배운 내용을 내 말로 한두 문장 적어요.</li>
+      <li><b>떠올리기:</b> 복습 모드를 켜고 오른쪽을 가린 채, 왼쪽 질문만 보고 답을 떠올려 봐요.</li>
+      <li><b>복습:</b> 다음 날, 일주일 뒤에 다시 떠올려 보면 오래 기억나요.</li>
     </ol>
   </section>
 </div>
@@ -336,11 +348,8 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
     </header>
     <div id="dayTools">
       <div id="chips" aria-label="이 날의 과목"></div>
-      <form id="addForm" autocomplete="off">
-        <input id="addName" list="subjects" placeholder="과목 이름" aria-label="추가할 과목 이름">
-        <button class="primary">+ 과목 추가</button>
-      </form>
-      <datalist id="subjects"></datalist>
+      <button id="addOpen" class="primary" aria-expanded="false" aria-controls="subjectPick">+ 과목 추가</button>
+      <div id="subjectPick" hidden role="group" aria-label="추가할 과목"></div>
     </div>
     <div id="guideBox" hidden></div>
     <div id="sheets"></div>
@@ -364,6 +373,8 @@ const dayText = (v, opts) => { const [y, m, d] = v.split('-').map(Number); retur
 const LONG = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
 const SHORT = { month: 'long', day: 'numeric', weekday: 'short' };
 const shortDay = v => (v.slice(0, 4) === today().slice(0, 4) ? '' : v.slice(0, 4) + '년 ') + dayText(v, SHORT);
+// The subjects of the school timetable; a page can only be one of these.
+const SUBJECTS = ['국어', '수학', '사회', '과학', '도덕', '음악', '미술', '체육', '창체', '실과'];
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
 const notes = new Map();
@@ -476,7 +487,6 @@ function drawSide() {
     return el('li', {}, b);
   }));
   if (!keys.length) $('list').append(el('li', { className: 'empty', textContent: $('search').value.trim() ? '검색 결과가 없습니다' : '아직 노트가 없습니다' }));
-  $('subjects').replaceChildren(...[...new Set(all().map(subj).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko')).map(value => el('option', { value })));
   const tabs = days && !$('search').value.trim() ? viewNotes() : [];
   const tab = (id, textContent) => {
     const n0 = notes.get(id);
@@ -484,7 +494,10 @@ function drawSide() {
     b.setAttribute('aria-pressed', String(dayTab === id));
     const n = notes.get(id);
     if (n && window.newComments && window.newComments(n)) b.append(Object.assign(el('span', { className: 'dot' }), { title: '새 코멘트' }));
-    return b;
+    if (!n || dayTab !== id || recall) return b;
+    const x = el('button', { className: 'tabdel', textContent: '×', title: '이 과목 노트 삭제', onclick: () => removeNote(n) }); // undo stays available in the toast
+    x.setAttribute('aria-label', subjName(subj(n)) + ' 노트 삭제');
+    return el('span', { className: 'tabwrap' }, b, x);
   };
   $('chips').replaceChildren(...tabs.map(n => tab(n.id, subjName(subj(n)))), ...(tabs.length > 1 ? [tab('all', '전체 보기')] : []));
 }
@@ -521,8 +534,12 @@ function line(n, key, className, placeholder, type) {
 function more(...kids) { return el('details', { className: 'more' }, el('summary', { textContent: '더 보기' }), el('div', { className: 'pop' }, ...kids)); }
 const isBlank = r => !r.cue.trim() && !r.note.trim();
 function sheet(n) {
-  const subject = line(n, 'subject', 'subject', '과목명');
-  subject.setAttribute('list', 'subjects');
+  const subject = el('select', { className: 'subject', disabled: recall, onchange: () => {
+    n.subject = subject.value; changed(n);
+    if ((view.type === 'day' || view.type === 'subject') && !inView(n)) { drawMain(); toast(`${subjName(subj(n))} 노트로 옮겼습니다`, '보러 가기', () => openNote(n)); }
+  } }, ...(n.subject && !SUBJECTS.includes(n.subject) ? [n.subject] : n.subject ? [] : ['']).concat(SUBJECTS).map(s => el('option', { value: s, textContent: s || '과목 고르기' })));
+  subject.value = n.subject;
+  subject.setAttribute('aria-label', '과목');
   const s = el('article', { className: 'sheet' + (recall ? ' recall' : ''), id: 'n-' + n.id },
     el('header', { className: 'head' },
       el('div', { className: 'top' }, subject, ...(recall ? [] : [more(
@@ -747,7 +764,7 @@ function drawMain() {
   }
   if (!list.length) kids.push(el('p', { className: 'none', textContent:
     total.length ? '여기에는 검색 결과가 없습니다. 노트 목록에서 다른 항목을 골라 보세요.'
-    : day ? '과목 이름을 넣고 과목 추가를 누르세요. 여러 과목을 이어서 추가할 수 있습니다.' : '노트를 쓰면 과목별로 모아 볼 수 있습니다.' }));
+    : day ? '+ 과목 추가를 누르고 오늘 배운 과목을 고르세요.' : '노트를 쓰면 과목별로 모아 볼 수 있습니다.' }));
   $('sheets').replaceChildren(...kids);
   drawSide();
   if (window.drawGuides) window.drawGuides();
@@ -789,6 +806,7 @@ function render(hash) {
   drawer(false);
   view = parse(hash);
   recall = false; shown.clear();
+  pick(false);
   dayTab = nextTab; nextTab = '';
   const page = ['home', 'example', 'account', 'guides', 'class'].includes(view.type) ? view.type : 'app';
   for (const v of ['home', 'example', 'account', 'guides', 'class', 'app']) $(v).hidden = v !== page;
@@ -802,7 +820,13 @@ function openNote(n, study) {
   go('#day/' + n.date);
   if (study) setRecall(true);
 }
-function writeToday() { $('search').value = ''; go('#day/' + today()); $('addName').focus(); }
+function writeToday() { $('search').value = ''; go('#day/' + today()); if (!viewNotes().length) pick(true); }
+function pick(open) { // the ten subject buttons
+  $('subjectPick').hidden = !open;
+  $('addOpen').setAttribute('aria-expanded', String(open));
+  $('addOpen').textContent = open ? '과목 고르기 닫기' : '+ 과목 추가';
+  if (open) $('subjectPick').querySelector('button').focus();
+}
 function showDays() { go('#day/' + (all().map(n => n.date).sort().pop() || today())); }
 function showSubjects() {
   const first = all().map(subj).sort((a, b) => a.localeCompare(b, 'ko')).find(Boolean);
@@ -818,9 +842,8 @@ function addNote(subject) {
   $('search').value = '';
   if (dayTab !== 'all') dayTab = n.id;
   drawMain();
-  $('addName').value = '';
-  if (subject) $('addName').focus(); // ready for the next subject of the day
-  else { sheetOf(n).scrollIntoView({ block: 'start' }); sheetOf(n).querySelector('.subject').focus(); }
+  pick(false);
+  if (sheetOf(n)) sheetOf(n).scrollIntoView({ block: 'nearest' });
 }
 function addRow(n, at) {
   n.rows.splice(at, 0, { cue: '', note: '' });
@@ -860,7 +883,8 @@ $('goReview').onclick = () => { const n = nextReview(); if (n) openNote(n, true)
 for (const b of document.querySelectorAll('.toHome')) b.onclick = () => go('#home');
 addEventListener('hashchange', () => { if (location.hash !== routed) render(location.hash); });
 $('jump').onchange = () => { if (isDay($('jump').value) && $('jump').value !== view.key) go('#day/' + $('jump').value); };
-$('addForm').onsubmit = e => { e.preventDefault(); addNote($('addName').value.trim()); };
+$('addOpen').onclick = () => pick($('subjectPick').hidden);
+$('subjectPick').append(...SUBJECTS.map(s => el('button', { textContent: s, onclick: () => addNote(s) })));
 $('search').oninput = drawMain;
 $('print').onclick = () => window.print();
 addEventListener('pointerdown', e => { for (const d of document.querySelectorAll('details.more[open]')) if (!d.contains(e.target)) d.open = false; });
@@ -959,7 +983,7 @@ if (channel) channel.onmessage = e => { // another tab changed a note
 </script>
 <!-- raise v when one of these files changes, so browsers do not keep an old copy -->
 <script src="config.js?v=2"></script>
-<script src="guide.js?v=6"></script>
+<script src="guide.js?v=10"></script>
 <script src="sync.js?v=5"></script>
 <script src="class.js?v=5"></script>
 <script src="account.js?v=9"></script>
