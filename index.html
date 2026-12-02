@@ -206,7 +206,7 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
 <link rel="stylesheet" href="guide.css?v=4">
 <link rel="stylesheet" href="note.css?v=4">
 <link rel="stylesheet" href="class.css?v=5">
-<link rel="stylesheet" href="ux.css?v=13">
+<link rel="stylesheet" href="ux.css?v=14">
 </head>
 <body>
 <div class="page cover" id="home">
@@ -242,14 +242,15 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
       </div>
     </nav>
     <section class="summary"><h2>최근 노트</h2><div id="recent"></div>
-      <div class="links"><button class="menu" id="goAccount" hidden><span class="cue">우리 반</span><span class="note"></span></button><button id="goExample">필기법 처음 배우기</button><a class="policy" href="privacy.html">개인정보 처리방침</a></div>
+      <div class="links"><button class="menu" id="goAccount" hidden><span class="cue">우리 반</span><span class="note"></span></button><button id="goExample">필기법 처음 배우기</button><a href="lesson.html">수업 안내서</a><a class="policy" href="privacy.html">개인정보 처리방침</a></div>
     </section>
   </main>
 </div>
 
 <div class="page sample" id="example" hidden>
   <div class="bar">
-    <button class="toHome" style="margin-right:auto">메인으로</button>
+    <button class="toHome">메인으로</button>
+    <a class="printlink" href="lesson.html">수업 안내서 인쇄</a>
     <button class="primary" id="exampleNew">새 노트 쓰기</button>
   </div>
   <main class="sheet" style="padding:0">
@@ -263,6 +264,7 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
     <div class="row"><div class="cue"><p>은유법은?</p></div><div class="note"><p>빗대는 말 없이 'A는 B이다'로 나타냄.<br>예) 내 마음은 호수요</p></div></div>
     <div class="row"><div class="cue"><p>왜 쓸까?</p></div><div class="note"><p>대상의 특징을 쉽게 떠올리게 하고, 느낌을 더 잘 전할 수 있어서.</p></div></div>
     <section class="summary"><h2>요약</h2><p>비유하는 표현은 대상을 다른 것에 빗대어 나타낸다. 직유법은 '처럼, 같이'를 쓰고, 은유법은 'A는 B이다'처럼 나타낸다.</p></section>
+    <div class="practice"><button class="primary" data-practice="ko">이 예시로 연습하기</button></div>
   </main>
   <main class="sheet" style="padding:0">
     <header class="head">
@@ -274,6 +276,7 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
     <div class="row"><div class="cue"><p>민주 선거의 4원칙</p></div><div class="note"><ul><li>보통 선거: 일정한 나이가 되면 누구나 투표</li><li>평등 선거: 한 사람이 한 표, 모든 표의 가치가 같음</li><li>직접 선거: 내가 직접 투표</li><li>비밀 선거: 누구를 뽑았는지 알 수 없게 투표</li></ul></div></div>
     <div class="row"><div class="cue"><p>우리 생활 속 선거는?</p></div><div class="note"><p>학급 회장 선거, 전교 어린이회 선거도 같은 원칙을 지켜야 함.</p></div></div>
     <section class="summary"><h2>요약</h2><p>선거는 대표를 뽑아 국민 주권을 실천하는 방법이다. 민주 선거는 보통, 평등, 직접, 비밀 선거의 원칙을 지킨다.</p></section>
+    <div class="practice"><button class="primary" data-practice="so">이 예시로 연습하기</button></div>
   </main>
   <section class="howto">
     <h2>이렇게 써요</h2>
@@ -338,6 +341,7 @@ aside { height: 100vh; height: 100dvh; min-height: 0; align-self: start; }
         <button id="bigger">글씨 크게</button>
         <button id="smaller">글씨 작게</button>
         <button id="bold">굵은 글씨</button>
+        <button id="coachBtn">단계 안내</button>
         <button id="print">인쇄 / PDF</button>
       </div></details>
     </div>
@@ -390,6 +394,7 @@ function clean(n) {
     ink: (Array.isArray(n.ink) ? n.ink : []).filter(s => Array.isArray(s) && s.length >= 3 && s.length % 3 === 0 && s.every(Number.isFinite)),
     inkHeight: Math.min(Math.max(Number(n.inkHeight) || 280, 280), 4000), inkText: str(n.inkText),
     ver: Number(n.ver) || 0, synced: Number(n.synced) || 0, // where this note stands with the server; see sync.js
+    step: [0, 1, 2, 3].includes(n.step) ? n.step : -1, // the step the coach shows; -1 means work it out from what is written
     guide: str(n.guide), guideText: str(n.guideText), // the teacher's guide this page was started from
     rows: rows.length ? rows : [{ cue: '', note: '' }], created: Number(n.created) || updated, updated, reviewed: Number(n.reviewed) || 0 };
 }
@@ -446,7 +451,7 @@ function save(n) { dirty.add(n.id); status('저장 중', 'busy'); flush(); if (w
 function drop(id) { if (window.noteDropped && notes.has(id)) window.noteDropped(notes.get(id)); notes.delete(id); dirty.add(id); flush(); }
 addEventListener('pagehide', () => flush(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(true); });
-function changed(n) { n.updated = Date.now(); save(n); drawSide(); steps(n); }
+function changed(n) { n.updated = Date.now(); save(n); drawSide(); steps(n); coach(n); }
 const parts = n => [['필기', n.rows.some(r => r.note.trim())], ['핵심 단서', n.rows.some(r => r.cue.trim())], ['요약', !!n.summary.trim()]];
 const complete = n => parts(n).every(([, on]) => on);
 const finished = new Map(); // note id -> complete when last drawn, so a page that is already done is not celebrated again
@@ -455,9 +460,62 @@ function steps(n) {
   const now = complete(n), was = finished.get(n.id);
   finished.set(n.id, now);
   if (!box) return;
-  box.replaceChildren(...parts(n).map(([name, on], i) => el('span', { className: on ? 'on' : '', textContent: (on ? '✓ ' : (i + 1) + '. ') + name })));
+  box.replaceChildren(...parts(n).map(([name, on], i) => el('button', { type: 'button', className: (on ? 'on' : '') + (coachOn && stepOf(n) === i ? ' now' : ''), textContent: (on ? '✓ ' : (i + 1) + '. ') + name, onclick: () => goStep(n, i) })));
   box.setAttribute('aria-label', '노트 진행: ' + parts(n).map(([name, on]) => name + (on ? ' 완료' : ' 아직')).join(', '));
   if (now && was === false) toast('노트를 완성했어요! 내일 복습하면 더 오래 기억나요.'); // peak-end: mark the finish
+}
+
+/* ---- A: the coach shows one thing to do at a time ---- */
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+let coachOn = true;
+try { coachOn = localStorage.getItem('cornell:coach') !== 'off'; } catch (e) {}
+const STEPS = [
+  ['1. 필기', '오른쪽 필기 칸을 누르고, 선생님 설명에서 중요한 것을 짧게 적어요.'],
+  ['2. 핵심 단서', '필기를 보고, 왼쪽 칸에 질문이나 중요한 낱말을 적어요. 예) 은유법은 무엇일까?'],
+  ['3. 요약', '아래 요약 칸에 오늘 배운 것을 내 말로 한두 문장 적어요.'],
+  ['다 했어요!', '오른쪽을 가리고 왼쪽 질문만 보며 답을 떠올려 봐요. 내일 다시 하면 더 오래 기억나요.'],
+];
+function stepOf(n) {
+  if (n.step >= 0) return n.step;
+  const p = parts(n);
+  return !p[0][1] ? 0 : !p[1][1] ? 1 : !p[2][1] ? 2 : 3;
+}
+function target(n, i) { // the box to write in for a step
+  const s = sheetOf(n);
+  if (!s) return null;
+  if (i === 2) return s.querySelector('.summary textarea');
+  const cells = [...s.querySelectorAll('.row')], col = i === 0 ? '.note textarea' : '.cue textarea';
+  const want = cells.find(r => { const t = r.querySelector(col); return t && !t.value.trim() && (i === 0 || r.querySelector('.note textarea, .note .veil')); });
+  return (want || cells[cells.length - 1] || s).querySelector(col);
+}
+function goStep(n, i, focus) {
+  n.step = i; save(n);
+  coach(n); steps(n);
+  const t = target(n, i);
+  if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (focus) t.focus({ preventScroll: true }); }
+}
+function coach(n) {
+  const s = sheetOf(n), box = s && s.querySelector('.coach');
+  if (!s) return;
+  const i = stepOf(n), on = coachOn && !recall;
+  for (const k of [0, 1, 2, 3]) s.classList.toggle('at-' + k, on && i === k);
+  if (!box) return;
+  box.hidden = !on;
+  if (!on) return;
+  const [name, text] = STEPS[i], empty = i < 3 && !parts(n)[i][1];
+  const next = el('button', { className: 'primary', textContent: i === 3 ? '떠올리기 해 보기' : empty ? '여기에 쓰기' : '다 했어요, 다음 →', onclick: () => {
+    if (i === 3) return setRecall(true);
+    if (empty) return goStep(n, i, true);
+    goStep(n, i + 1, true);
+  } });
+  box.replaceChildren(el('b', { textContent: name }), el('span', { textContent: text + (TOUCH && i < 3 ? ' 칸을 누르고 S펜으로 쓰면 글자로 바뀌어요.' : '') }),
+    el('div', { className: 'buttons' }, ...(i > 0 ? [el('button', { textContent: '← 이전', onclick: () => goStep(n, i - 1) })] : []), next));
+}
+function setCoach(on) {
+  coachOn = on;
+  try { localStorage.setItem('cornell:coach', on ? 'on' : 'off'); } catch (e) {}
+  $('coachBtn').setAttribute('aria-pressed', String(on));
+  if (view.type === 'day' || view.type === 'subject') drawMain();
 }
 function toast(text, label, action) {
   const [s, b] = $('toast').children;
@@ -546,6 +604,7 @@ function sheet(n) {
         el('button', { className: 'remove', textContent: '노트 삭제', onclick: () => removeNote(n) }))])),
       el('div', { className: 'meta' }, line(n, 'unit', 'unit', '단원명'), ...(recall ? [] : [el('div', { className: 'steps', role: 'img' })]))),
     ...(n.guideText.trim() && !recall ? [el('details', { className: 'guidenote', open: guideOpen.get(n.id) !== false, ontoggle: e => guideOpen.set(n.id, e.target.open) }, el('summary', { textContent: '선생님 안내말' }), el('p', { textContent: n.guideText }))] : []),
+    el('div', { className: 'coach', role: 'status', hidden: true }),
     el('div', { className: 'cols' }, el('div', { textContent: '핵심 단서' }), el('div', { textContent: '필기' })));
   if (!recall && !isBlank(n.rows[n.rows.length - 1])) n.rows.push({ cue: '', note: '' }); // there is always an empty row to go on with
   const fill = el('div', { className: 'fill' }, el('div'), el('div'));
@@ -556,7 +615,7 @@ function sheet(n) {
       n.rows.push({ cue: '', note: '' });
       addLine(n.rows[n.rows.length - 1], n.rows.length - 1);
     };
-    const hint = i ? ['', '이어서 적으세요'] : ['질문이나 키워드', '수업이나 책의 내용을 적으세요'];
+    const hint = i ? ['', '이어서 적으세요'] : ['질문이나 낱말', TOUCH ? '여기를 누르고 S펜으로 쓰세요' : '수업이나 책의 내용을 적으세요'];
     const del = el('button', { className: 'del', textContent: '×', title: '단락 삭제', onclick: () => removeRow(n, i) });
     del.setAttribute('aria-label', '단락 삭제');
     const row = el('div', { className: 'row' + (isBlank(r) ? ' blank' : '') },
@@ -572,13 +631,13 @@ function sheet(n) {
   n.rows.forEach((r, i) => { if (!recall || !isBlank(r)) addLine(r, i); });
   s.append(
     el('section', { className: 'summary' }, el('h2', { textContent: '요약' }),
-      hidden(n, 's', n.summary, () => field(n, n.summary, '요약', '이 과목의 내용을 두세 문장으로 정리하세요', v => { n.summary = v; }))));
-  if (!recall) setTimeout(() => steps(n), 0);
+      hidden(n, 's', n.summary, () => field(n, n.summary, '요약', '오늘 배운 것을 내 말로 한두 문장 적어요', v => { n.summary = v; }))));
+  if (!recall) setTimeout(() => { steps(n); coach(n); }, 0);
   if (!recall && window.paintComments) { const tc = el('section', { className: 'tc', hidden: true }); tc.dataset.id = n.id; s.append(tc); window.paintComments(s); }
   const used = n.ink.length || n.inkText.trim();
   if (recall) { if (used) s.append(el('section', { className: 'pen' }, hidden(n, 'p', 'ink', () => pad(n)))); return s; }
   const open = penOpen.has(n.id) ? penOpen.get(n.id) : !!used; // folded until needed, so the page stays short
-  const toggle = el('button', { className: 'pentoggle', textContent: open ? '펜 칸 접기' : used ? '펜으로 쓴 내용 보기' : '펜으로 쓰기', onclick: () => {
+  const toggle = el('button', { className: 'pentoggle', textContent: open ? '그림 칸 접기' : used ? '그린 그림 보기' : '그림 그리기', onclick: () => {
     penOpen.set(n.id, !open); redraw(n);
     if (!open) sheetOf(n).querySelector('.pen').scrollIntoView({ block: 'nearest' });
   } });
@@ -686,9 +745,9 @@ function pad(n) {
     convert.disabled = true; note.textContent = '글자를 읽는 중입니다.';
     try {
       const text = await readInk(n.ink);
-      if (text === null) note.textContent = '이 기기의 브라우저에는 한글 손글씨 인식 기능이 없습니다. 위의 S펜 글자 입력 칸을 써 주세요.';
+      if (text === null) note.textContent = '이 기기의 브라우저에서는 그림을 글자로 바꿀 수 없습니다. 글자는 필기 칸을 누르고 S펜으로 바로 쓰세요.';
       else if (!text.trim()) note.textContent = '글자를 알아보지 못했습니다. 조금 더 크고 또렷하게 써 주세요.';
-      else { setText([n.inkText, text].filter(Boolean).join('\n')); note.textContent = '위의 글자 입력 칸에 넣었습니다. 틀린 글자를 고쳐 주세요.'; }
+      else { addText('note', text); note.textContent = '필기 칸에 넣었습니다. 틀린 글자를 고쳐 주세요.'; }
     } catch (x) { note.textContent = '글자로 바꾸지 못했습니다. 손글씨는 그대로 저장되어 있습니다.'; }
     convert.disabled = false;
   } });
@@ -696,21 +755,23 @@ function pad(n) {
   if (!recall) canReadInk().then(ok => { convert.hidden = !ok; }); // offered only where the browser can read Korean
   const box = field(n, n.inkText, 'S펜 글자 입력', '이 칸에 S펜으로 쓰면 글자로 바뀝니다', v => { n.inkText = v; });
   box.classList.add('inktext');
-  function setText(v) { const t = box.firstChild; t.value = v; t.oninput(); }
-  function put(where) {
+  function put(where) { // only for text written in the old S Pen box
     const text = n.inkText.trim();
     if (!text) { note.textContent = '옮길 글자가 없습니다.'; return; }
+    n.inkText = '';
+    addText(where, text);
+  }
+  function addText(where, text) {
     const filled = n.rows.filter(r => !isBlank(r)).pop(), end = n.rows[n.rows.length - 1];
     const r = where !== 'summary' && filled && !filled[where].trim() ? filled : end, add = old => [old, text].filter(Boolean).join('\n');
     if (where === 'summary') n.summary = add(n.summary); else r[where] = add(r[where]);
-    n.inkText = '';
     changed(n); redraw(n);
     toast({ cue: '핵심 단서', note: '필기', summary: '요약' }[where] + '에 넣었습니다');
   }
-  const typed = el('h2', { textContent: 'S펜 글자 입력' }), drawn = el('h2', { className: 'second', textContent: '그림·손글씨 그대로 저장' });
+  const typed = el('h2', { textContent: '예전에 S펜으로 쓴 글자' }), drawn = el('h2', { className: 'second', textContent: '그림 (글자는 위의 칸에 S펜으로 바로 쓰세요)' });
   if (recall) return el('div', {}, ...(n.inkText.trim() ? [typed, box] : []), ...(n.ink.length ? [drawn, canvas] : []));
-  return el('div', {}, typed, box,
-    el('div', { className: 'pentools' }, Object.assign(tool('필기에 넣기', () => put('note')), { className: 'primary' }), tool('핵심 단서에 넣기', () => put('cue')), tool('요약에 넣기', () => put('summary'))),
+  const old = n.inkText.trim() ? [typed, box, el('div', { className: 'pentools' }, Object.assign(tool('필기에 넣기', () => put('note')), { className: 'primary' }), tool('핵심 단서에 넣기', () => put('cue')), tool('요약에 넣기', () => put('summary')))] : [];
+  return el('div', {}, ...old,
     el('details', { className: 'help' }, el('summary', { textContent: 'S펜으로 써도 글자가 안 나올 때' }),
       el('p', { textContent: '갤럭시탭 설정 > 유용한 기능 > S펜 > S펜으로 텍스트 입력하기를 켜세요. 기종에 따라 메뉴 이름이 조금 다를 수 있습니다. 또렷하게 쓸수록 잘 인식됩니다.' })),
     drawn, tools, canvas, el('div', { className: 'pentools' }, convert), note);
@@ -900,6 +961,21 @@ function setLook() {
 $('bigger').onclick = () => { look.size++; setLook(); };
 $('smaller').onclick = () => { look.size--; setLook(); };
 $('bold').onclick = () => { look.bold = !look.bold; setLook(); };
+$('coachBtn').onclick = () => setCoach(!coachOn);
+$('coachBtn').setAttribute('aria-pressed', String(coachOn));
+/* ---- C: practise on an example page; the cues are given, the rest is the student's ---- */
+const PRACTICE = {
+  ko: { subject: '국어', unit: '연습: 비유하는 표현', cues: ['비유하는 표현이란?', '직유법은?', '은유법은?', '왜 쓸까?'] },
+  so: { subject: '사회', unit: '연습: 민주 선거의 원칙', cues: ['선거는 왜 할까?', '민주 선거의 4원칙', '우리 생활 속 선거는?'] },
+};
+for (const b of document.querySelectorAll('[data-practice]')) b.onclick = () => {
+  const p = PRACTICE[b.dataset.practice], now = Math.max(Date.now(), ...all().map(n => n.created + 1));
+  const n = clean({ id: uid(), subject: p.subject, unit: p.unit, date: today(), created: now, updated: Date.now(), step: 0,
+    rows: p.cues.map(cue => ({ cue, note: '' })), guideText: '예시 노트를 보면서 따라 써 보세요. 오른쪽 필기 칸부터 채우고, 마지막에 요약을 적어요.' });
+  notes.set(n.id, n); save(n);
+  toast('연습 노트를 만들었어요. 예시를 보면서 써 보세요.');
+  openNote(n);
+};
 setLook();
 $('recall').onclick = () => setRecall(!recall);
 
@@ -985,7 +1061,7 @@ if (channel) channel.onmessage = e => { // another tab changed a note
 <script src="config.js?v=2"></script>
 <script src="guide.js?v=10"></script>
 <script src="sync.js?v=5"></script>
-<script src="class.js?v=5"></script>
+<script src="class.js?v=15"></script>
 <script src="account.js?v=9"></script>
 </body>
 </html>

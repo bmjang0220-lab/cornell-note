@@ -75,3 +75,44 @@
 .links .menu .cue { display: inline; padding: 0; font: inherit; color: inherit; border: 0; }
 @media (pointer: coarse) { .group.compact .menu .cue { padding: 11px 20px; } .links .menu, .links #goExample, .links a { padding: 10px 0; } }
 @media (max-width: 760px) { .group.compact { padding: 10px 12px 12px; } }
+
+/* A: the coach bar and the box it points at */
+.coach { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 12px 26px 12px 30px; background: #e8f3d6; border-bottom: 2px solid #2c6b2f; }
+.coach[hidden] { display: none; }
+.coach b { font: 400 22px/1.3 var(--display); color: #2c6b2f; }
+.coach > span { flex: 1 1 260px; font-size: 17px; word-break: keep-all; }
+.coach .buttons { display: flex; gap: 8px; margin-left: auto; }
+.coach button { font-size: 16px; padding: 9px 16px; }
+.sheet.at-0 .row .cue, .sheet.at-0 .summary,
+.sheet.at-1 .row .note, .sheet.at-1 .summary,
+.sheet.at-2 .row .cue, .sheet.at-2 .row .note { opacity: .45; transition: opacity .2s; }
+.sheet.at-0 .row .note, .sheet.at-1 .row .cue, .sheet.at-2 .summary { background: #f3fae6; }
+.sheet[class*="at-"] .row .cue:focus-within, .sheet[class*="at-"] .row .note:focus-within, .sheet[class*="at-"] .summary:focus-within { opacity: 1; }
+.steps button { font: inherit; font-size: 13px; padding: 2px 10px; border-radius: 999px; border: 1px dashed var(--soft); color: var(--soft); background: none; min-height: 0; white-space: nowrap; }
+.steps button.on { border-style: solid; border-color: #2c6b2f; color: #2c6b2f; background: #eef6df; }
+.steps button.now { outline: 2px solid #2c6b2f; outline-offset: 1px; }
+@media (max-width: 760px) { .coach { padding: 10px 12px; } }
+@media (prefers-reduced-motion: reduce) { .sheet .row .cue, .sheet .row .note, .sheet .summary { transition: none; } }
+@media print { .coach { display: none !important; } .sheet[class*="at-"] .row .cue, .sheet[class*="at-"] .row .note, .sheet[class*="at-"] .summary { opacity: 1 !important; background: none !important; } }
+
+/* S Pen: the box being written in opens up so there is room to write by hand */
+@media (pointer: coarse) {
+  #sheets .row .grow:focus-within, #sheets .summary .grow:focus-within { min-height: 170px; background: #fffdf2; outline: 2px solid #2c6b2f; border-radius: 6px; }
+}
+
+/* B: today's lesson */
+.lesson { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lesson > li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; background: #fffdf2; }
+.lesson > li.done { border-color: #2c6b2f; background: #f3fae6; }
+.lesson h4 { margin: 0 0 6px; font-size: 17px; }
+.meter { display: grid; grid-template-columns: 7.5em 1fr 4em; align-items: center; gap: 10px; margin: 4px 0; font-size: 15px; }
+.track { height: 12px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.fillbar { display: block; height: 100%; background: #2c6b2f; border-radius: 999px; }
+.meter b { text-align: right; }
+
+/* C, D: practice and printable guide links */
+.practice { padding: 12px 26px 16px 30px; border-top: 1px solid var(--line); }
+.practice button { font-size: 17px; padding: 10px 18px; }
+.printlink { margin-left: auto; color: var(--soft); font-size: 15px; padding: 8px 4px; }
+.links a { color: var(--soft); font-size: 14px; }
+@media print { .practice, .printlink { display: none !important; } }

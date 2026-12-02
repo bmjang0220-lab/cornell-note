@@ -55,7 +55,7 @@
       const kids = people.filter(m => m.approved_at).sort((x, y) => x.display_name.localeCompare(y.display_name, 'ko', { numeric: true }));
       const ids = kids.map(k => k.student_id);
       const [heads, guides] = await Promise.all([
-        ids.length ? a.ok(a.api.from('notes').select('owner_id, id, subject, guide_id, changed_at').in('owner_id', ids).eq('day', pick.day).eq('deleted', false).limit(1000)) : [],
+        ids.length ? a.ok(a.api.from('notes').select('owner_id, id, subject, guide_id, changed_at, rows:data->rows, summary:data->>summary').in('owner_id', ids).eq('day', pick.day).eq('deleted', false).limit(1000)) : [],
         a.ok(a.api.from('guides').select('id, subject').eq('class_id', pick.room).eq('day', pick.day).not('sent_at', 'is', null))]);
       const said = heads.length ? await a.ok(a.api.from('comments').select('id, owner_id, note_id, body, created_at, seen_at').in('owner_id', ids).in('note_id', heads.map(h => h.id)).order('created_at').limit(1000)) : [];
       if (mine !== turn) return;
@@ -64,7 +64,7 @@
       const seen = heads.filter(h => !pick.subject || h.subject.trim() === pick.subject);
       const tools = toolbar(rooms, subjects);
       const kid = kids.find(k => k.student_id === pick.student);
-      if (!kid) return body(tools, roster(kids, seen, guides, said));
+      if (!kid) return body(...(pick.day === today() ? [lesson(kids, seen, guides, said)] : []), tools, roster(kids, seen, guides, said));
       const list = seen.filter(h => h.owner_id === kid.student_id);
       const rows = list.length ? await a.ok(a.api.from('notes').select('id, data').eq('owner_id', kid.student_id).in('id', list.map(h => h.id)).limit(200)) : [];
       if (mine !== turn) return;
@@ -79,6 +79,27 @@
     subject.value = pick.subject;
     return panel(el('div', { className: 'editor fields' }, el('label', { className: 'f' }, '반', room), el('label', { className: 'f' }, '날짜', day), el('label', { className: 'f' }, '과목', subject)), btn('새로 불러오기', window.drawClassPage));
   }
+  /* ---- B: today's lesson, in the order it happens ---- */
+  const progress = h => { // what a student has written, read from the list without loading pictures
+    const rows = Array.isArray(h.rows) ? h.rows : h.data && Array.isArray(h.data.rows) ? h.data.rows : [];
+    const summary = typeof h.summary === 'string' ? h.summary : h.data ? String(h.data.summary || '') : '';
+    return [rows.some(r => r && String(r.note || '').trim()), rows.some(r => r && String(r.cue || '').trim()), !!summary.trim()];
+  };
+  function lesson(kids, heads, guides, said) {
+    const by = id => heads.filter(h => h.owner_id === id).map(progress);
+    const count = i => kids.filter(k => by(k.student_id).some(p => p[i])).length;
+    const none = kids.filter(k => !by(k.student_id).length), talked = new Set(said.map(c => c.owner_id)).size;
+    const bar = (label, n) => el('div', { className: 'meter' }, el('span', { textContent: label }), el('span', { className: 'track' }, el('span', { className: 'fillbar', style: `width:${kids.length ? Math.round(n / kids.length * 100) : 0}%` })), el('b', { textContent: `${n}/${kids.length}` }));
+    const step = (no, title, done, ...kids2) => el('li', { className: done ? 'done' : '' }, el('h4', { textContent: `${done ? '✓' : no} ${title}` }), ...kids2);
+    return panel(el('h3', { textContent: '오늘 수업' }), el('ol', { className: 'lesson' },
+      step('1. ', '수업 전: 안내말 보내기', guides.length > 0, guides.length ? p(`안내말 ${guides.length}개를 보냈습니다.`, 'quiet') : btn('안내말 보내기', () => go('#guides/new'), 'primary')),
+      step('2. ', '수업 중: 학생들이 쓰는 중', false, bar('노트 시작', kids.length - none.length), bar('1. 필기', count(0)), bar('2. 핵심 단서', count(1)), bar('3. 요약', count(2)),
+        ...(none.length ? [p('아직 시작 안 함: ' + none.map(k => k.display_name).join(', '), 'quiet')] : []), p('30초마다 새로 불러옵니다.', 'quiet')),
+      step('3. ', '수업 후: 코멘트 남기기', talked > 0, p(talked ? `${talked}명에게 코멘트를 남겼습니다.` : '아래 목록에서 학생을 눌러 코멘트를 남기세요.', 'quiet'))));
+  }
+  setInterval(() => { // keep today's numbers fresh while the teacher watches the class
+    if (view.type === 'class' && !pick.student && pick.day === today() && !document.hidden && !(document.activeElement && document.activeElement.matches('textarea, input, select'))) window.drawClassPage();
+  }, 30000);
   function roster(kids, heads, guides, said) {
     if (!kids.length) return panel(p('승인된 학생이 없습니다.', 'quiet'));
     const wrote = new Set(heads.map(h => h.owner_id)).size;
@@ -86,7 +107,8 @@
       el('ul', { className: 'people wide' }, ...kids.map(k => {
         const mine = heads.filter(h => h.owner_id === k.student_id), talk = said.filter(c => c.owner_id === k.student_id && mine.some(h => h.id === c.note_id));
         const begun = guides.filter(g => mine.some(h => h.guide_id === g.id)).length;
-        const info = [mine.length ? mine.map(h => subjName(h.subject.trim())).join(', ') : '아직 노트 없음', ...(guides.length ? [`안내말 ${begun}/${guides.length} 시작`] : []),
+        const marks = mine.map(h => { const q = progress(h); return `${subjName(h.subject.trim())} ${q.map((x, i) => (x ? '✓' : '·') + ['필기', '단서', '요약'][i]).join(' ')}`; });
+        const info = [mine.length ? marks.join(' | ') : '아직 노트 없음', ...(guides.length ? [`안내말 ${begun}/${guides.length} 시작`] : []),
           ...(talk.length ? [`코멘트 ${talk.length}개${talk.every(c => c.seen_at) ? ', 모두 확인' : ''}`] : [])];
         const open = btn('노트 보기', () => { pick.student = k.student_id; window.drawClassPage(); scrollTo(0, 0); }, mine.length && !talk.length ? 'primary' : '');
         open.disabled = !mine.length;
@@ -138,6 +160,8 @@
   $('goClass').onclick = () => { pick.student = ''; go('#class'); };
   window.addEventListener('cornell-account', () => {
     $('goClass').hidden = !(acct() && acct().role === 'teacher');
+    $('goClass').querySelector('.cue').textContent = '오늘 수업';
+    $('goClass').querySelector('.note').textContent = '학생들이 어디까지 썼는지 보고 코멘트를 남깁니다.';
     if (view.type === 'class') window.drawClassPage();
   });
   if (view.type === 'class') window.drawClassPage();
