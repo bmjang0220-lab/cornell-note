@@ -1,0 +1,27 @@
+/* Changes drawn from Laws of UX (lawsofux.com) */
+
+/* Common region + chunking: the home menu falls into three small groups */
+.group { border-bottom: 2px solid var(--line); }
+.group:not(:has(.menu:not([hidden]))) { display: none; }
+.grouphead { margin: 0; padding: 14px 30px 2px; font-size: 14px; font-weight: 400; color: var(--soft); }
+.group .menu:last-child { border-bottom: 0; }
+
+/* Von Restorff: one clearly different, most important action */
+.menu.lead { background: var(--accent); color: var(--accent-ink); }
+.menu.lead .cue, .menu.lead .note { color: var(--accent-ink); border-color: var(--accent-ink); }
+.menu.lead:hover { background: #4d3d0c; }
+
+/* Goal gradient: the three parts of the page, ticked as they are written */
+.steps { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; align-items: center; }
+.steps span { font-size: 13px; padding: 2px 10px; border-radius: 999px; border: 1px dashed var(--soft); color: var(--soft); white-space: nowrap; }
+.steps span.on { border-style: solid; border-color: #2c6b2f; color: #2c6b2f; background: #eef6df; }
+
+/* Proximity + common region: adding a subject is set apart from the subject tabs */
+#addForm { border: 2px dashed var(--line); border-radius: 12px; padding: 4px; background: var(--paper); }
+#addForm input { border-color: transparent; }
+
+/* Fitts: delete-a-paragraph is easier to hit with a mouse too */
+.del { min-width: 32px; min-height: 32px; font-size: 18px; }
+
+@media (max-width: 760px) { .grouphead { padding: 12px 12px 2px; } .steps { margin-left: 0; } }
+@media print { .steps { display: none; } }

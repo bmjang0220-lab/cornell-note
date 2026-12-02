@@ -210,6 +210,9 @@
   window.addEventListener('cornell-account', () => {
     const a = acct();
     $('goGuide').hidden = !a;
+    const teacher = !!a && a.role === 'teacher'; // the one action that matters most stands out
+    $('goGuide').classList.toggle('lead', teacher); $('goNew').classList.toggle('lead', !teacher);
+    if (teacher) $('goNew').before($('goGuide')); // and comes first
     if (a) {
       $('goGuide').querySelector('.cue').textContent = a.role === 'teacher' ? '안내말 보내기' : '오늘의 안내말';
       $('goGuide').querySelector('.note').textContent = a.role === 'teacher' ? '오늘의 안내말과 필기 초안을 학생에게 보냅니다.' : '선생님이 보낸 안내말을 보고 노트를 씁니다.';

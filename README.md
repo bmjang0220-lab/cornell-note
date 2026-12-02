@@ -20,6 +20,12 @@
 2. Settings > Pages에서 배포할 브랜치와 `/ (root)`를 고릅니다.
 3. 나온 주소(예: `https://아이디.github.io/저장소/`)를 적어 둡니다.
 
+### 1-1. Cloudflare Pages (선택)
+1. Cloudflare 대시보드 > Workers & Pages > Create > Pages > Import an existing Git repository에서 이 저장소를 고릅니다.
+2. Framework preset은 None, Build command는 비워 두고, Build output directory는 `/`로 둡니다.
+3. 나온 `https://프로젝트.pages.dev/` 주소를 Supabase의 Redirect URLs에 추가합니다.
+4. `_headers` 파일이 보안 헤더와 캐시 설정을 맡습니다.
+
 ### 2. Supabase
 1. 새 프로젝트를 만듭니다. 지역은 서울(ap-northeast-2)을 권합니다.
 2. SQL Editor에서 `supabase/migrations`의 파일을 이름 순서대로 한 번씩 실행합니다. (`..._accounts.sql`, `..._guides.sql`, `..._leave.sql`, `..._notes.sql`)
