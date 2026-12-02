@@ -23,3 +23,5 @@
 .oops { color: var(--rule); font-weight: 600; }
 @media (max-width: 760px) { .panel { padding: 16px 12px; } }
 @media (pointer: coarse) { .panel input:not([type="checkbox"]) { min-height: 44px; font-size: 16px; } }
+
+.danger:not(:disabled) { background: var(--rule); border-color: var(--rule); color: #fff; }

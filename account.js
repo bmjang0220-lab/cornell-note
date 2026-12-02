@@ -159,8 +159,13 @@
         const check = el('input', { type: 'checkbox', onchange: () => { approve.disabled = !check.checked; } });
         return el('li', {}, el('span', { textContent: m.display_name }), el('label', {}, check, '보호자 동의 확인'), approve, remove(m, '거절'));
       })));
+    const erase = list => async () => { // accounts go, with their notes and comments; see delete_students in the SQL
+      const r = await ok(api.rpc('delete_students', { p_class: c.id, p_students: list ? list.map(m => m.student_id) : null }));
+      toast(`학생 계정 ${r.deleted}개를 삭제했습니다` + (r.kept ? `. ${r.kept}명은 다른 선생님 반에도 있어 이 반에서만 뺐습니다` : ''));
+    };
     box.append(el('h4', { textContent: `학생 ${joined.length}명` }), joined.length
-      ? el('ul', { className: 'people' }, ...joined.map(m => el('li', {}, el('span', { textContent: m.display_name }), remove(m, '내보내기'))))
+      ? el('ul', { className: 'people' }, ...joined.map(m => el('li', {}, el('span', { textContent: m.display_name }), remove(m, '내보내기'),
+        confirmBtn('계정 삭제', '노트까지 정말 삭제', b => act(b, erase([m]))))))
       : p('아직 승인된 학생이 없습니다.', 'quiet'));
 
     box.append(el('h4', { textContent: 'QR 초대' }));
@@ -182,17 +187,23 @@
       el('form', { onsubmit: e => { e.preventDefault(); act(add, () => ok(api.from('class_email_invites').insert({ class_id: c.id, email: mail.value.trim().toLowerCase() })), '초대 목록에 넣었습니다'); } }, mail, add));
     if (mails.length) box.append(el('ul', { className: 'people' }, ...mails.map(m => el('li', {}, el('span', { textContent: m.email }),
       btn('초대 취소', e => act(e.target, () => ok(api.from('class_email_invites').delete().eq('class_id', c.id).eq('email', m.email)), '초대를 취소했습니다'))))));
-    if (members.length || mails.length || invite) {
+    const typed = (title, lines, label, work, done) => { // a step that cannot be undone asks for the class name first
       const name = el('input', { placeholder: c.name, maxLength: 40 });
       name.setAttribute('aria-label', '확인을 위한 반 이름');
-      const end = el('button', { textContent: '학년 마치기' });
-      end.disabled = true;
-      name.oninput = () => { end.disabled = name.value.trim() !== c.name.trim(); };
-      box.append(el('details', { className: 'finish' }, el('summary', { textContent: '학년 마치기' }),
-        p(`학생 ${members.length}명을 모두 내보내고 초대를 끝냅니다. 되돌릴 수 없습니다. 학생의 노트와 보낸 안내말은 지우지 않습니다.`),
+      const go = el('button', { textContent: label, className: 'danger' });
+      go.disabled = true;
+      name.oninput = () => { go.disabled = name.value.trim() !== c.name.trim(); };
+      return el('details', { className: 'finish' }, el('summary', { textContent: title }), ...lines.map(x => p(x)),
         p('계속하려면 반 이름을 그대로 적어 주세요.', 'quiet'),
-        el('form', { onsubmit: e => { e.preventDefault(); if (!end.disabled) act(end, () => ok(api.rpc('finish_class', { p_class: c.id })), '학년을 마쳤습니다'); } }, name, end)));
-    }
+        el('form', { onsubmit: e => { e.preventDefault(); if (!go.disabled) act(go, work, done); } }, name, go));
+    };
+    if (members.length) box.append(typed('학생 계정 모두 삭제', [
+      `이 반 학생 ${members.length}명(승인 대기 포함)의 구글 로그인 계정과 서버에 저장된 노트, 코멘트를 모두 지웁니다. 되돌릴 수 없습니다.`,
+      '다른 선생님 반에도 있는 학생은 계정을 지우지 않고 이 반에서만 뺍니다. 학생 기기에만 있던 노트와 선생님이 보낸 안내말은 남습니다.',
+      '처리방침의 보관 기간이 끝났을 때나 학년을 마칠 때 쓰세요. 학년 마치기보다 먼저 해야 합니다.'], '계정 모두 삭제', erase(null)));
+    if (members.length || mails.length || invite) box.append(typed('학년 마치기', [
+      `학생 ${members.length}명을 모두 내보내고 초대를 끝냅니다. 되돌릴 수 없습니다. 학생 계정과 노트는 지우지 않습니다.`], '학년 마치기',
+      () => ok(api.rpc('finish_class', { p_class: c.id })), '학년을 마쳤습니다'));
     return box;
   }
   function qrImage(text, name) {
